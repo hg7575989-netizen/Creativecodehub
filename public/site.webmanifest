@@ -3,9 +3,9 @@
   "short_name": "CCH",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07111f",
-  "theme_color": "#07111f",
-  "description": "Creative Code Hub website development, SEO, software and digital marketing services in Lucknow.",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "description": "Creative Code Hub builds premium websites and creative digital experiences for growing businesses.",
   "icons": [
     {
       "src": "/favicon.svg",
