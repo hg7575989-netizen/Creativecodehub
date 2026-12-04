@@ -27,8 +27,8 @@ export const navLinks = [
 
 export const services = [
   { title: 'Business Website Development', text: 'A polished, fast and mobile-first website that makes your business easier to trust and easier to contact.', icon: 'browser', href: '/website-development-lucknow/' },
-  { title: 'Landing Page Development', text: 'Focused pages for campaigns, services and offers—with a clear path from first click to enquiry.', icon: 'layers', href: '/website-development-lucknow/' },
-  { title: 'E-commerce Website Development', text: 'A considered online store experience for businesses ready to present products and sell with confidence.', icon: 'cart', href: '/website-development-lucknow/' },
+  { title: 'Landing Page Development', text: 'Focused pages for campaigns, services and offers—with a clear path from first click to enquiry.', icon: 'layers', href: '/landing-page-design-lucknow/' },
+  { title: 'E-commerce Website Development', text: 'A considered online store experience for businesses ready to present products and sell with confidence.', icon: 'cart', href: '/ecommerce-website-development-lucknow/' },
   { title: 'Website Redesign', text: 'A sharper, more current digital presence when your existing website no longer reflects your work.', icon: 'spark', href: '/website-development-lucknow/' },
   { title: 'UI/UX Design', text: 'Thoughtful layouts, content hierarchy and interactions that help people understand what you do.', icon: 'design', href: '/branding-and-logo-design-lucknow/' },
   { title: 'Branding & Graphic Design', text: 'A visual language that gives your business a consistent, memorable point of view.', icon: 'compass', href: '/branding-and-logo-design-lucknow/' },
