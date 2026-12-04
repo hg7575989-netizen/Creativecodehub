@@ -4,14 +4,17 @@ export const brand = {
   phone: '+916393956624',
   phoneDisplay: '+91 63939 56624',
   phoneNumbers: [
-    { label: 'Primary WhatsApp', value: '+916393956624', display: '+91 63939 56624' },
-    { label: 'Call line 2', value: '+917355639544', display: '+91 73556 39544' },
-    { label: 'Call line 3', value: '+917991848977', display: '+91 79918 48977' },
+    { label: 'Primary WhatsApp', value: '+916393956624', display: '+91 63939 56624', type: 'whatsapp' },
+    { label: 'Call line 2', value: '+917355639544', display: '+91 73556 39544', type: 'call' },
+    { label: 'Call line 3', value: '+917991848977', display: '+91 79918 48977', type: 'call' },
   ],
   email: 'graphicdesigner.harshit@gmail.com',
   whatsappNumber: '916393956624',
   whatsappMessage: "Hi Creative Code Hub, I'm interested in getting a professional website for my business. I'd like to discuss my requirements.",
 }
+
+export const businessWebsitePrice = '₹5,000'
+export const businessWebsiteIncludes = 'a mobile-first, SEO-ready site with WhatsApp enquiry setup'
 
 export const navLinks = [
   { label: 'Home', href: '#home' },
@@ -34,8 +37,8 @@ export const services = [
 ]
 
 export const projects = [
-  { name: 'Hopefully', category: 'Lead generation website', year: 'Live', description: 'A focused digital experience for a brand that needed clarity, credibility and a stronger route to enquiry.', image: '/hopefully-optimized.jpg', alt: 'Hopefully website project created by Creative Code Hub', href: 'https://hopefully.in/' },
-  { name: 'All World Express', category: 'Logistics system website', year: 'Live', description: 'A business-first web presence designed to make a complex logistics service feel clear and dependable.', image: '/allworldexpress-optimized.jpg', alt: 'All World Express website project created by Creative Code Hub', href: 'https://allworldexpress.in/' },
+  { name: 'Hopefully', category: 'Lead generation website', year: 'Live', description: 'Built the landing structure, trust sections and enquiry path so visitors can understand the offer and take the next step.', image: '/hopefully-optimized.jpg', alt: 'Hopefully website project created by Creative Code Hub', href: 'https://hopefully.in/' },
+  { name: 'All World Express', category: 'Logistics system website', year: 'Live', description: 'Built a clear logistics website that turns a complex service into an easier, more dependable customer journey.', image: '/allworldexpress-optimized.jpg', alt: 'All World Express website project created by Creative Code Hub', href: 'https://allworldexpress.in/' },
   { name: 'Atelier / Restaurant', category: 'Demo concept', year: 'Concept', description: 'An original visual direction showing how a hospitality brand could turn atmosphere into a digital first impression.', demo: true, href: '#contact' },
 ]
 
@@ -55,14 +58,14 @@ export const processSteps = [
 ]
 
 export const pricing = [
-  { title: 'Business website', price: 'Starting at ₹5,000', text: 'A professional foundation for a business that needs to look credible online.' },
+  { title: 'Business website', price: `Starting at ${businessWebsitePrice}`, text: `A professional foundation for a business that needs to look credible online; ${businessWebsiteIncludes}.` },
   { title: 'Landing page', price: 'Custom quote', text: 'A focused page for a campaign, service, offer or one clear conversion goal.' },
   { title: 'E-commerce website', price: 'Custom quote', text: 'A considered product experience scoped around your catalogue and buying journey.' },
   { title: 'Website redesign', price: 'Custom quote', text: 'A fresh direction for an existing site that has outgrown its first impression.' },
 ]
 
 export const faqs = [
-  { question: 'How much does a business website cost?', answer: 'Business websites start from ₹5,000. The final quote depends on the number of pages, content, functionality, integrations and the level of custom design required.' },
+  { question: 'How much does a business website cost?', answer: `Business websites start from ${businessWebsitePrice}. This includes ${businessWebsiteIncludes}; the final quote depends on the number of pages, content, functionality, integrations and level of custom design required.` },
   { question: 'How long does website development take?', answer: 'The timeline depends on the project scope and how quickly content and feedback are available. We will share a realistic timeline before work begins.' },
   { question: 'Will my website work on mobile phones?', answer: 'Yes. Mobile-first layouts, comfortable tap targets and responsive testing are part of the build process.' },
   { question: 'Can you redesign my existing website?', answer: 'Yes. We can review what is working, identify what is getting in the way and create a more current, clearer experience.' },
