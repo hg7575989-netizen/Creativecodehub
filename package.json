@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "npm run sitemap",
+    "prebuild": "npm run sync-whatsapp-config && npm run sitemap",
     "build": "vite build",
     "postbuild": "tsx scripts/prerender-home.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "sync-whatsapp-config": "node scripts/sync-whatsapp-config.mjs",
     "seo:check": "node scripts/seo-audit.mjs"
   },
   "dependencies": {

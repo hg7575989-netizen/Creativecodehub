@@ -80,6 +80,13 @@ function App() {
       `Project details: ${leadForm.details}`,
     ].join('\n')
     const whatsappWindow = window.open(whatsappUrl(message), '_blank', 'noopener,noreferrer')
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'contact_form_whatsapp_opened', {
+        event_category: 'engagement',
+        event_label: window.location.pathname,
+        service: leadForm.service,
+      })
+    }
     setFormMessage(whatsappWindow ? 'WhatsApp opened with your enquiry. Please send the message there to complete your request.' : 'Your browser blocked the WhatsApp window. Please use the WhatsApp button above or call us directly.')
   }
 

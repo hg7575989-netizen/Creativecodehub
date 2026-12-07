@@ -1,16 +1,18 @@
+import { whatsappConfig } from './whatsappConfig'
+
 export const brand = {
   name: 'Creative Code Hub',
   tagline: 'Where code meets creativity.',
-  phone: '+916393956624',
-  phoneDisplay: '+91 63939 56624',
+  phone: `+${whatsappConfig.number}`,
+  phoneDisplay: '+91 79918 48977',
   phoneNumbers: [
-    { label: 'Primary WhatsApp', value: '+916393956624', display: '+91 63939 56624', type: 'whatsapp' },
+    { label: 'Primary WhatsApp', value: `+${whatsappConfig.number}`, display: '+91 79918 48977', type: 'whatsapp' },
     { label: 'Call line 2', value: '+917355639544', display: '+91 73556 39544', type: 'call' },
     { label: 'Call line 3', value: '+917991848977', display: '+91 79918 48977', type: 'call' },
   ],
   email: 'graphicdesigner.harshit@gmail.com',
-  whatsappNumber: '916393956624',
-  whatsappMessage: "Hi Creative Code Hub, I'm interested in getting a professional website for my business. I'd like to discuss my requirements.",
+  whatsappNumber: whatsappConfig.number,
+  whatsappMessage: whatsappConfig.defaultMessage,
 }
 
 export const businessWebsitePrice = '₹5,000'
