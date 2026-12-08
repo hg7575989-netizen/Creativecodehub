@@ -79,6 +79,23 @@ a {
   font-weight: 700;
 }
 
+.brand-mark-image {
+  padding: 0;
+  border: 1px solid rgba(99, 230, 255, 0.45);
+  border-radius: 50%;
+  background: #07152e;
+  box-shadow: 0 6px 20px rgba(0, 137, 255, 0.2);
+  object-fit: cover;
+  transition: transform 280ms ease, box-shadow 280ms ease, filter 280ms ease;
+}
+
+.page-topbar .brand:hover .brand-mark-image,
+.page-topbar .brand:focus-visible .brand-mark-image {
+  transform: rotate(5deg) scale(1.07);
+  box-shadow: 0 0 0 4px rgba(99, 230, 255, 0.12), 0 8px 24px rgba(0, 137, 255, 0.32);
+  filter: saturate(1.12) brightness(1.05);
+}
+
 .top-actions {
   display: flex;
   flex-wrap: wrap;

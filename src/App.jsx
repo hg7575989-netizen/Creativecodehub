@@ -24,7 +24,7 @@ function Icon({ name, size = 20 }) {
 }
 
 function LogoMark() {
-  return <span className="logo-mark" aria-hidden="true"><span /><span /><span /></span>
+  return <span className="logo-mark logo-mark-image" aria-hidden="true"><img src="/creative-code-hub-circular.webp" alt="" width="512" height="512" /></span>
 }
 
 function ButtonArrow() { return <Icon name="arrow" size={16} /> }

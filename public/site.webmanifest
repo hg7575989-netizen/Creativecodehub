@@ -8,9 +8,9 @@
   "description": "Creative Code Hub builds premium websites and creative digital experiences for growing businesses.",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/creative-code-hub-circular.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
       "purpose": "any"
     }
   ]
