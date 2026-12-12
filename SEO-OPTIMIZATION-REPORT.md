@@ -6,7 +6,7 @@ Date: 2026-12-12
 
 Implemented a focused SEO, accessibility, and performance pass across the Vite multi-entry site. The highest-impact verified issue was the homepage LCP element: the server-rendered hero H1 was inside a `data-reveal` block with `opacity: 0`, so it waited for client-side IntersectionObserver work before becoming visible. The hero copy now paints immediately while below-the-fold reveal animations remain available.
 
-The production build, lint, repository SEO audit, route sweep, sitemap generation, and browser checks passed. No production deployment was made.
+The production build, lint, repository SEO audit, route sweep, sitemap generation, and browser checks passed. The verified deployment commit is `9367b78`; the live Render site was validated on 2026-12-13.
 
 ## Root causes identified
 
@@ -134,6 +134,69 @@ The verified production build output was:
 
 These bundle sizes are build outputs, not real-user Core Web Vitals.
 
+## Phase 3 production deployment and live validation
+
+Deployment date: 2026-12-13 (Asia/Calcutta)
+
+- Previous production commit recorded for rollback: `e55ce4c` (`seo`).
+- Deployment commit: `9367b78` (`Optimize mobile performance and complete SEO validation`).
+- Branch and workflow: `main` pushed to the existing `origin` GitHub remote; Render's existing Git deployment propagated the commit. No hosting plan, environment variable, domain, or infrastructure setting was changed.
+- Live URL: `https://creativecodehub.onrender.com/`.
+- Propagation verification: the live HTML served the new deferred `whatsapp-config.js`, the 128 px logo asset, and the new mobile project assets before validation began.
+
+### Production route, SEO, and asset checks
+
+- All 11 routes returned HTTP 200 and exactly one H1.
+- All 11 canonical URLs matched the expected HTTPS trailing-slash production URL.
+- No accidental `noindex` or `nofollow` directives were found.
+- `https://creativecodehub.onrender.com/sitemap.xml` returned HTTP 200 and contained the 11 canonical URLs.
+- `https://creativecodehub.onrender.com/robots.txt` returned HTTP 200 with `Allow: /` and the production sitemap URL.
+- Twelve same-origin assets referenced by the four priority pages were checked; all returned successfully, including the new hashed JS/CSS bundles, logo, project images, shared tracking/config files, manifest, and SEO stylesheet.
+
+### Production Lighthouse category results
+
+The requested Claude SEO runtime command was run sequentially for each public URL with Lighthouse 13.5.0 and both strategies. These are one-run category results from the runtime's guarded public-URL workflow; they are not medians.
+
+| Page | Mobile Perf | Desktop Perf | A11y | Best | SEO |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Homepage | 70 | 90 | 100 | 77 | 100 |
+| Website development | 80 | 95 | 100 | 77 | 100 |
+| Digital marketing | 84 | 96 | 100 | 77 | 100 |
+| Branding | 94 | 60 | 100 | 77 | 100 |
+
+The branding desktop 60 and the other wrapper scores are single observations under different public-network/proxy conditions; they should not be treated as medians or as proof of a regression without repeat runs.
+
+### Detailed production Lighthouse metrics
+
+To obtain audit-level metrics, separate JSON reports were collected with the same pinned Lighthouse 13.5.0 CLI used internally by the runtime. These are also single runs, without a median, and were run directly against the public URL; the category scores can differ from the guarded-wrapper table because the network path and cache state differ.
+
+| Page | Device | Perf | FCP | LCP | TBT | CLS | SI | TTI |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Homepage | Mobile | 92 | 2,138 ms | 2,170 ms | 232 ms | 0.0031 | 2,684 ms | 5,308 ms |
+| Homepage | Desktop | 98 | 789 ms | 789 ms | 10 ms | 0.0016 | 1,257 ms | 1,441 ms |
+| Website development | Mobile | 85 | 3,146 ms | 3,146 ms | 112 ms | 0 | 3,834 ms | 4,080 ms |
+| Website development | Desktop | 99 | 775 ms | 775 ms | 2 ms | 0.0015 | 893 ms | 1,168 ms |
+| Digital marketing | Mobile | 91 | 1,905 ms | 1,905 ms | 302 ms | 0.0003 | 3,045 ms | 4,061 ms |
+| Digital marketing | Desktop | 93 | 704 ms | 704 ms | 14 ms | 0.0014 | 2,550 ms | 1,185 ms |
+| Branding | Mobile | 87 | 1,965 ms | 1,965 ms | 428 ms | 0.0003 | 2,548 ms | 4,160 ms |
+| Branding | Desktop | 99 | 786 ms | 786 ms | 17 ms | 0.0196 | 841 ms | 1,251 ms |
+
+### Live functional and tracking checks
+
+- Chrome loaded the homepage and website-development page with the intended premium dark layout, compact logo, hero content, responsive cards, navigation, animations, and visible WhatsApp calls to action. Internal navigation reached the production website-development route and the route exposed a semantic `<main>` landmark.
+- The live form controls and `Open WhatsApp enquiry` button were present. The form was not submitted and no user data was transmitted.
+- WhatsApp links retained their `wa.me` destinations and were inspected without opening an external conversation.
+- DevTools reported zero page console messages during the live service-page check. DevTools' own self-XSS paste warnings are tooling UI messages, not site errors.
+- The live Ads probe found `CCH_LOAD_TRACKING` and `gtag` as functions and `dataLayer` as an array. Two simultaneous `CCH_LOAD_TRACKING()` calls resolved with `before: 0`, `after: 0` matching GTM loader elements, `gtag: "function"`, and `dataLayer: true`; the loader remained idempotent. The click handler continues to load tracking before conversion events according to the deployed source.
+
+### Production comparison and remaining limitations
+
+- Original supplied homepage baseline: mobile 57, desktop 90, LCP approximately 6.2 s, Best Practices 77, Accessibility 100, SEO 100. The requested runtime's live homepage result was 70 mobile and 90 desktop; the separate detailed run measured 2.17 s mobile LCP and 0.789 s desktop LCP. These are not directly comparable to the local Chrome DevTools 13.6 runs because browser version, network path, proxy, cache state, and run timing differ.
+- Compared with the optimized local preview spot checks, live SEO, accessibility, and Best Practices categories remained identical at 100/77/100 on all four pages. Live performance varied by condition: the detailed runs reached 91–92 on homepage/digital-marketing mobile, while website development and branding were 85 and 87; desktop detailed runs were 93–99.
+- The detailed live reports still flagged third-party cookies/inspector issues, unused JavaScript, image-delivery, render-blocking, and network-dependency diagnostics. The homepage desktop report also flagged `label-content-name-mismatch` on the brand link; the category score remained Accessibility 100. This was documented for a follow-up and was not changed during deployment.
+- LCP was at or below 2.5 s in the detailed runs except website development mobile at 3.146 s. Mobile TBT exceeded 200 ms on homepage, digital marketing, and branding. These are single-run lab observations, not field data or medians.
+- Local preview improvements do not guarantee identical production performance. CDN/cache behavior, host response time, device/browser conditions, and Google Ads/DoubleClick responses remain variable.
+
 ## SEO and accessibility validation
 
 - `npm run seo:check`: passed for 11 HTML pages.
@@ -191,7 +254,6 @@ These bundle sizes are build outputs, not real-user Core Web Vitals.
 
 ## Deployment and rollback
 
-1. Review the working-tree diff and run `npm run lint`, `npm run seo:check`, and `npm run build`.
-2. Deploy through the existing Render workflow only after owner approval.
-3. Run the 11-route HTTP/canonical check and Lighthouse retest against the deployed URL.
-4. If rollback is required, redeploy the previous approved commit or restore the pre-change branch through the existing version-control workflow. No production state was changed by this task.
+1. The verified deployment commit is `9367b78`; no additional speculative optimization changes were made during post-deployment validation.
+2. If rollback is required, redeploy the previous known production commit `e55ce4c` through the existing Render Git workflow, or revert `9367b78` with a new reviewed commit and push it to `main`.
+3. After any rollback, repeat the 11-route HTTP/canonical check, sitemap/robots check, browser smoke check, and Lighthouse spot checks against `https://creativecodehub.onrender.com/`.
