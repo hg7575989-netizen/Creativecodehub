@@ -39,8 +39,8 @@ export const services = [
 ]
 
 export const projects = [
-  { name: 'Hopefully', category: 'Lead generation website', year: 'Live', description: 'Built the landing structure, trust sections and enquiry path so visitors can understand the offer and take the next step.', image: '/hopefully-optimized.jpg', width: 1200, height: 595, alt: 'Hopefully website project created by Creative Code Hub', href: 'https://hopefully.in/' },
-  { name: 'All World Express', category: 'Logistics system website', year: 'Live', description: 'Built a clear logistics website that turns a complex service into an easier, more dependable customer journey.', image: '/allworldexpress-optimized.jpg', width: 1200, height: 598, alt: 'All World Express website project created by Creative Code Hub', href: 'https://allworldexpress.in/' },
+  { name: 'Hopefully', category: 'Lead generation website', year: 'Live', description: 'Built the landing structure, trust sections and enquiry path so visitors can understand the offer and take the next step.', image: '/hopefully-mobile.jpg', width: 720, height: 358, alt: 'Hopefully website project created by Creative Code Hub', href: 'https://hopefully.in/' },
+  { name: 'All World Express', category: 'Logistics system website', year: 'Live', description: 'Built a clear logistics website that turns a complex service into an easier, more dependable customer journey.', image: '/allworldexpress-mobile.jpg', width: 720, height: 358, alt: 'All World Express website project created by Creative Code Hub', href: 'https://allworldexpress.in/' },
   { name: 'Atelier / Restaurant', category: 'Demo concept', year: 'Concept', description: 'An original visual direction showing how a hospitality brand could turn atmosphere into a digital first impression.', demo: true, href: '#contact' },
 ]
 

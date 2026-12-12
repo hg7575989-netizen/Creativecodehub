@@ -74,12 +74,62 @@ The supplied desktop multi-page audit reported LCP values from 1.7s to 6.2s, wit
 
 ### Post-change status
 
-No post-change Lighthouse score is claimed. Lighthouse is not installed in the repository environment; `npx --no-install lighthouse --version` confirmed that no local package is available, and installing new tooling was outside this change. Comparable Lighthouse retesting should be run after deployment or in the owner’s existing audit environment.
+The optimized production build was started with the Vite preview server at `http://127.0.0.1:4173/`.
 
+The supplied Claude SEO runtime was inspected and used first. Its local security guard blocked both requested strategies with `url_safety: Blocked hostname: 127.0.0.1`. The guard was not bypassed. Chrome DevTools Lighthouse was therefore used as the local-preview fallback.
+
+## Post-implementation local preview validation
+
+Date: 2026-12-12
+Tool: Chrome DevTools Lighthouse 13.6.0
+Mode: navigation audit, local preview at `http://127.0.0.1:4173/`, Slow 4G, Moto G Power mobile emulation and desktop, categories performance/accessibility/best-practices/SEO
+
+The following are single navigation audits per page/device. Three-run medians were not calculated because the local Lighthouse fallback was an interactive browser workflow; the values below are observed spot checks, not medians. A final website-development accessibility rerun after the semantic fix returned Accessibility 100, Performance 81, FCP/LCP 949 ms, TBT 768 ms, CLS 0, SI 1,149 ms, and TTI 4,318 ms; this confirms expected run-to-run variance and is recorded separately from the primary comparison run below.
+
+| Page | Device | Perf | A11y | Best | SEO | FCP | LCP | CLS | TBT | SI | TTI |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Homepage | Mobile | 77 | 100 | 77 | 100 | 1,263 ms | 1,263 ms | 0 | 1,118 ms | 1,673 ms | 4,675 ms |
+| Homepage | Desktop | 100 | 100 | 77 | 100 | 312 ms | 312 ms | 0.01 | 50 ms | 564 ms | 1,166 ms |
+| Website development | Mobile | 90 | 97 | 77 | 100 | 896 ms | 896 ms | 0 | 414 ms | 1,171 ms | 5,304 ms |
+| Website development | Desktop | 100 | 97 | 77 | 100 | 245 ms | 245 ms | 0.02 | 58 ms | 401 ms | 1,074 ms |
+| Digital marketing | Mobile | 79 | 100 | 77 | 100 | 1,020 ms | 1,020 ms | 0 | 953 ms | 1,216 ms | 3,949 ms |
+| Digital marketing | Desktop | 100 | 100 | 77 | 100 | 252 ms | 252 ms | 0 | 69 ms | 407 ms | 1,167 ms |
+| Branding | Mobile | 78 | 100 | 77 | 100 | 897 ms | 897 ms | 0 | 970 ms | 1,124 ms | 4,053 ms |
+| Branding | Desktop | 99 | 100 | 77 | 100 | 239 ms | 239 ms | 0 | 108 ms | 419 ms | 1,106 ms |
+
+### Comparison with the supplied baseline
+
+- Homepage mobile performance was 77 locally versus the supplied 57 baseline (+20 points). Compared with the Phase 1 local result, FCP/LCP improved from 1,746 ms to 1,263 ms, TBT from 1,851 ms to 1,118 ms, and SI from 2,190 ms to 1,673 ms.
+- Homepage desktop performance was 100 locally versus the supplied 90 individual-test baseline (+10 points), and remained above the supplied 55 multi-page result. The older multi-page composition is not directly comparable to this single-page navigation audit.
+- Website-development mobile improved from 81 to 90 in the primary run; FCP/LCP improved from 1,124 ms to 896 ms and TBT from 774 ms to 414 ms. The final rerun scored 81 with different timings, so this is a directional result rather than a median.
+- Digital marketing and branding mobile scores were 79 and 78 in these individual runs. Their FCP/LCP values improved to 1,020 ms and 897 ms, but TBT remained high at 953 ms and 970 ms respectively; additional runs are needed before treating the score movement as a regression.
+- Best Practices remained 77, matching the supplied baseline.
+- Website-development accessibility was 97 before the semantic fix because Lighthouse reported `landmark-one-main` ("Document does not have a main landmark"). Adding the missing `<main>` landmark and rerunning Lighthouse produced Accessibility 100. Homepage, digital marketing, and branding remained 100.
+- SEO was 100 on every tested page/device, matching the supplied baseline.
+- The local preview results do not guarantee identical production performance. Production network latency, cold starts, CDN/cache behavior, TLS/HTTP version, redirects, device conditions, and third-party responses can change the measurements.
+
+### Phase 2 diagnosis and changes
+
+- Main-thread work remains the dominant mobile limitation. The saved homepage mobile report measured about 4.7 s of main-thread work, 1,118 ms TBT, about 84 KiB of unused JavaScript, and long-task warnings. Service-page mobile reports showed about 3.4 s of main-thread work, about 62 KiB of unused JavaScript, and 12 long tasks, with TBT ranging from 414 ms to 970 ms.
+- Lighthouse still flagged image delivery savings (about 74 KiB on the homepage and about 21 KiB on the service page), render-blocking requests, the network dependency chain, and unused JavaScript. The remaining image findings are partly due to Lighthouse's displayed-size heuristic and are not all first-party transfer waste.
+- The first-party changes were intentionally narrow: mobile-sized project images and a 128 px logo asset were added; below-the-fold sections now use `content-visibility:auto` with intrinsic sizing; reveal-state updates are batched in `requestAnimationFrame`; scroll state is a shell class instead of React state; mobile blur/backdrop work is reduced while preserving the visual treatment; and `whatsapp-config.js` is deferred on all 11 HTML entries.
+- CLS stayed at 0 on all mobile runs and at 0–0.02 on desktop. The H1 remains immediately visible, Google Fonts remain non-blocking, and no animation or responsive-section removal was made.
+
+### Remaining failed audits and third-party limitations
+
+- The exact Best Practices 77 issue is third-party: Lighthouse reported `inspector-issues` and `third-party-cookies`, including 19 Google Ads/DoubleClick cookies and related browser-policy warnings. The saved reports did not identify a first-party Best Practices failure. These warnings were documented rather than hidden by disabling tracking.
+- Performance diagnostics still include `mainthread-work-breakdown`, `network-dependency-tree-insight`, `image-delivery-insight`, `render-blocking-insight`, `unused-javascript`, and mobile `total-blocking-time`/`interactive` findings. These are the remaining measured performance work items, not Best Practices score manipulation.
+- Google Ads validation passed: `window.CCH_LOAD_TRACKING` and `window.gtag` were functions, one GTM script was present, `dataLayer` was an array, and two simultaneous loader calls resolved idempotently with one GTM script. The click path still loads tracking before sending conversion events, preserving early interactions.
+
+### Design and regression checks
+
+- Chrome AX/browser smoke checks retained the original visual sections, hero/H1, reveal animations, reduced-motion handling, comparison slider, responsive navigation, internal navigation, forms, and WhatsApp `wa.me` links. WhatsApp links were inspected without opening an external conversation, and the form was not submitted so no user data was transmitted.
+- All 11 routes returned HTTP 200, had exactly one H1, and retained the expected HTTPS trailing-slash canonical URL. The sitemap contains 11 unique URLs.
+- The Lighthouse local runtime was inspected first and blocked `127.0.0.1` with `url_safety: Blocked hostname: 127.0.0.1`; its security guard was not bypassed. Chrome DevTools Lighthouse was used as the appropriate local fallback.
 The verified production build output was:
 
-- Main JavaScript: 227.63 kB raw, 69.86 kB gzip.
-- Main CSS: 42.82 kB raw, 9.28 kB gzip.
+- Main JavaScript: 227.78 kB raw, 69.91 kB gzip.
+- Main CSS: 43.31 kB raw, 9.40 kB gzip.
 - Generated production build: successful.
 
 These bundle sizes are build outputs, not real-user Core Web Vitals.
@@ -116,6 +166,9 @@ These bundle sizes are build outputs, not real-user Core Web Vitals.
 - `src/App.jsx`
 - `src/main.jsx`
 - `src/siteConfig.js`
+- `public/allworldexpress-mobile.jpg`
+- `public/hopefully-mobile.jpg`
+- `public/creative-code-hub-circular-128.webp`
 - `SEO-OPTIMIZATION-REPORT.md`
 
 ## Remaining limitations
@@ -124,7 +177,9 @@ These bundle sizes are build outputs, not real-user Core Web Vitals.
 - Render/CDN compression, cache-control, ETag behavior, and permanent redirects must be confirmed in the hosting configuration and were not changed.
 - Google Ads and DoubleClick browser-policy warnings remain third-party limitations; the tag was deferred, not removed.
 - The font strategy is non-blocking but still uses Google Fonts. A later self-hosted WOFF2 migration can reduce third-party dependency further if the exact current font files and licensing/serving approach are approved.
-- Mobile Lighthouse multi-page results were not invented because the supplied audit reported a browser crash/timeout.
+- The 90+ mobile target was reached in the primary website-development run, but not consistently across all four pages; homepage, digital marketing, and branding remained below 90 in the observed runs.
+- The 200 ms mobile TBT target was not met. Main-thread work, long tasks, and Google Ads/DoubleClick overhead remain the main reasons. CLS and LCP targets were met in the observed runs.
+- Results are local-preview measurements only and do not guarantee identical production performance. A production retest with at least three runs per priority page/device is still required after owner approval and deployment.
 
 ## Hosting recommendations
 

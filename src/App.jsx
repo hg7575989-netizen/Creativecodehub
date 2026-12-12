@@ -24,7 +24,7 @@ function Icon({ name, size = 20 }) {
 }
 
 function LogoMark() {
-  return <span className="logo-mark logo-mark-image" aria-hidden="true"><img src="/creative-code-hub-circular.webp" alt="" width="512" height="512" /></span>
+  return <span className="logo-mark logo-mark-image" aria-hidden="true"><img src="/creative-code-hub-circular-128.webp" alt="" width="128" height="128" /></span>
 }
 
 function ButtonArrow() { return <Icon name="arrow" size={16} /> }
@@ -39,7 +39,6 @@ function SectionIntro({ eyebrow, title, copy }) {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [activeFaq, setActiveFaq] = useState(0)
   const [sliderValue, setSliderValue] = useState(54)
   const [leadForm, setLeadForm] = useState({ name: '', business: '', whatsapp: '', email: '', service: 'Business website development', budget: '', details: '' })
@@ -47,13 +46,22 @@ function App() {
 
   useEffect(() => {
     const revealElements = document.querySelectorAll('[data-reveal]')
+    let revealFrame = 0
+    const pendingReveals = new Set()
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
+          pendingReveals.add(entry.target)
           revealObserver.unobserve(entry.target)
         }
       })
+      if (!revealFrame && pendingReveals.size) {
+        revealFrame = window.requestAnimationFrame(() => {
+          revealFrame = 0
+          pendingReveals.forEach((element) => element.classList.add('is-visible'))
+          pendingReveals.clear()
+        })
+      }
     }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
     revealElements.forEach((element) => revealObserver.observe(element))
     let scrollFrame = 0
@@ -61,12 +69,12 @@ function App() {
       if (scrollFrame) return
       scrollFrame = window.requestAnimationFrame(() => {
         scrollFrame = 0
-        setScrolled(window.scrollY > 24)
+        document.querySelector('.site-shell')?.classList.toggle('is-scrolled', window.scrollY > 24)
       })
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { revealObserver.disconnect(); window.removeEventListener('scroll', onScroll); window.cancelAnimationFrame(scrollFrame) }
+    return () => { revealObserver.disconnect(); window.removeEventListener('scroll', onScroll); window.cancelAnimationFrame(scrollFrame); window.cancelAnimationFrame(revealFrame) }
   }, [])
 
   const handleLeadChange = (event) => {
@@ -101,7 +109,7 @@ function App() {
   return (
     <div className="site-shell">
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" />
-      <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <header className="site-header">
         <a className="brand" href="#home" aria-label="Creative Code Hub Where code meets creativity." onClick={() => setMenuOpen(false)}><LogoMark /><span className="brand-text"><strong>Creative Code Hub</strong><small>Where code meets creativity.</small></span></a>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMenuOpen((current) => !current)}><Icon name={menuOpen ? 'plus' : 'menu'} size={22} /></button>
         <nav id="primary-navigation" className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
