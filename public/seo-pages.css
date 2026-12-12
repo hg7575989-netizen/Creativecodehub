@@ -280,6 +280,15 @@ a {
   gap: 20px;
 }
 
+.content-grid-heading {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
 .breadcrumbs,
 .signal-strip,
 .section-copy,

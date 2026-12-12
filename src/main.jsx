@@ -5,6 +5,8 @@ import './App.css'
 import './type-overrides.css'
 import App from './App.jsx'
 
+document.documentElement.classList.add('js')
+
 const container = document.getElementById('root')
 
 const app = (

@@ -56,10 +56,17 @@ function App() {
       })
     }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
     revealElements.forEach((element) => revealObserver.observe(element))
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    let scrollFrame = 0
+    const onScroll = () => {
+      if (scrollFrame) return
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0
+        setScrolled(window.scrollY > 24)
+      })
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { revealObserver.disconnect(); window.removeEventListener('scroll', onScroll) }
+    return () => { revealObserver.disconnect(); window.removeEventListener('scroll', onScroll); window.cancelAnimationFrame(scrollFrame) }
   }, [])
 
   const handleLeadChange = (event) => {
@@ -80,6 +87,7 @@ function App() {
       `Project details: ${leadForm.details}`,
     ].join('\n')
     const whatsappWindow = window.open(whatsappUrl(message), '_blank', 'noopener,noreferrer')
+    if (typeof window.CCH_LOAD_TRACKING === 'function') window.CCH_LOAD_TRACKING()
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'contact_form_whatsapp_opened', {
         event_category: 'engagement',
@@ -94,7 +102,7 @@ function App() {
     <div className="site-shell">
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" />
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-        <a className="brand" href="#home" aria-label="Creative Code Hub home" onClick={() => setMenuOpen(false)}><LogoMark /><span className="brand-text"><strong>Creative Code Hub</strong><small>Where code meets creativity.</small></span></a>
+        <a className="brand" href="#home" aria-label="Creative Code Hub Where code meets creativity." onClick={() => setMenuOpen(false)}><LogoMark /><span className="brand-text"><strong>Creative Code Hub</strong><small>Where code meets creativity.</small></span></a>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMenuOpen((current) => !current)}><Icon name={menuOpen ? 'plus' : 'menu'} size={22} /></button>
         <nav id="primary-navigation" className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
           {navLinks.map((link) => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>)}
@@ -106,7 +114,7 @@ function App() {
         <section className="hero-section" id="home">
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-content page-width">
-            <div className="hero-copy" data-reveal>
+            <div className="hero-copy">
               <div className="eyebrow-row"><span className="eyebrow">Digital agency · Lucknow / India</span><span className="eyebrow-dot" aria-hidden="true" /><span className="eyebrow-muted">Available for select projects</span></div>
               <h1>Websites for <span>Lucknow businesses.</span><br />Easy <span>WhatsApp enquiries.</span></h1>
               <p className="hero-lede">We build clear, mobile-first websites that make it easy for your customers to understand your business and enquire on WhatsApp.</p>
@@ -116,7 +124,7 @@ function App() {
             </div>
             <div className="hero-visual" data-reveal>
               <div className="hero-visual-label label-top"><span /> Live website preview</div>
-              <div className="hero-browser"><div className="browser-bar"><div className="browser-dots"><i /><i /><i /></div><span className="browser-address">creativecodehub.onrender.com / project-preview</span><span className="browser-signal"><span /> Preview</span></div><div className="browser-screen"><img src="/allworldexpress-optimized.jpg" alt="Creative Code Hub website project preview" /><div className="browser-overlay" /><div className="browser-caption"><span className="caption-kicker">Logistics / digital experience</span><strong>Move business<br />forward.</strong><span className="caption-line" /></div></div></div>
+              <div className="hero-browser"><div className="browser-bar"><div className="browser-dots"><i /><i /><i /></div><span className="browser-address">creativecodehub.onrender.com / project-preview</span><span className="browser-signal"><span /> Preview</span></div><div className="browser-screen"><img src="/allworldexpress-optimized.jpg" alt="Creative Code Hub website project preview" width="1200" height="598" fetchPriority="high" decoding="async" /><div className="browser-overlay" /><div className="browser-caption"><span className="caption-kicker">Logistics / digital experience</span><strong>Move business<br />forward.</strong><span className="caption-line" /></div></div></div>
               <div className="hero-phone" aria-hidden="true"><div className="phone-notch" /><div className="phone-screen"><span className="phone-mini-label">Creative Code Hub</span><strong>Built for<br /><em>momentum.</em></strong><div className="phone-line" /><div className="phone-stat"><span>01</span><small>Clear direction</small></div><div className="phone-stat"><span>02</span><small>Clean execution</small></div><div className="phone-orb" /></div></div>
               <div className="floating-card floating-card-top"><span className="floating-icon"><Icon name="spark" size={15} /></span><span><small>Built around</small><strong>your growth</strong></span></div><div className="floating-card floating-card-bottom"><span className="check-icon">✓</span><span><small>Mobile-first</small><strong>by default</strong></span></div>
               <div className="hero-visual-label label-bottom"><span className="label-line" /> Scroll to explore</div>
@@ -127,7 +135,7 @@ function App() {
 
         <section className="benefit-rail page-width" aria-label="What we build around"><div className="benefit-intro" data-reveal><span className="eyebrow">The starting point</span><strong>Every detail has a job.</strong></div>{['Custom by default', 'Mobile-first experience', 'Business-focused structure', 'WhatsApp-ready contact'].map((item, index) => <div className="benefit-item" key={item} data-reveal><span className="benefit-number">0{index + 1}</span><span>{item}</span></div>)}</section>
 
-        <section className="section work-section page-width" id="work"><SectionIntro eyebrow="Selected work" title={<>Designed to impress.<br /><span>Built to perform.</span></>} copy="Real work first: see what we built for Hopefully and All World Express, followed by a clearly labelled restaurant concept." /><div className="work-grid">{projects.map((project, index) => <article className={`project-card project-card-${index + 1} ${project.demo ? 'is-demo' : ''}`} key={project.name} data-reveal><div className="project-visual"><div className="project-visual-header"><span>{project.demo ? 'Concept direction' : 'Live project'}</span><span>{project.year}</span></div>{project.image ? <img src={project.image} alt={project.alt} loading="lazy" /> : <div className="concept-preview"><div className="concept-nav"><span>atelier</span><span>menu +</span></div><div className="concept-copy"><small>Restaurant / concept</small><strong>Taste<br /><em>the moment.</em></strong><span>Reserve a table ↗</span></div><div className="concept-orbit" /></div>}<div className="project-shade" /><a className="project-view" href={project.href} target={project.demo ? undefined : '_blank'} rel={project.demo ? undefined : 'noreferrer'}>{project.demo ? 'Start a similar project' : 'View live project'} <Icon name="arrowUpRight" size={16} /></a></div><div className="project-meta"><div><span className="project-type">{project.category}</span><h3>{project.name}</h3></div><p>{project.description}</p></div></article>)}</div><div className="work-footer" data-reveal><span>Have a project that deserves a better first impression?</span><a className="text-link" href={whatsappUrl('Hi Creative Code Hub, I would like to discuss a website project.')} target="_blank" rel="noreferrer">Let’s talk <ButtonArrow /></a></div></section>
+        <section className="section work-section page-width" id="work"><SectionIntro eyebrow="Selected work" title={<>Designed to impress.<br /><span>Built to perform.</span></>} copy="Real work first: see what we built for Hopefully and All World Express, followed by a clearly labelled restaurant concept." /><div className="work-grid">{projects.map((project, index) => <article className={`project-card project-card-${index + 1} ${project.demo ? 'is-demo' : ''}`} key={project.name} data-reveal><div className="project-visual"><div className="project-visual-header"><span>{project.demo ? 'Concept direction' : 'Live project'}</span><span>{project.year}</span></div>{project.image ? <img src={project.image} alt={project.alt} width={project.width} height={project.height} loading="lazy" decoding="async" /> : <div className="concept-preview"><div className="concept-nav"><span>atelier</span><span>menu +</span></div><div className="concept-copy"><small>Restaurant / concept</small><strong>Taste<br /><em>the moment.</em></strong><span>Reserve a table ↗</span></div><div className="concept-orbit" /></div>}<div className="project-shade" /><a className="project-view" href={project.href} target={project.demo ? undefined : '_blank'} rel={project.demo ? undefined : 'noreferrer'}>{project.demo ? 'Start a similar project' : 'View live project'} <Icon name="arrowUpRight" size={16} /></a></div><div className="project-meta"><div><span className="project-type">{project.category}</span><h3>{project.name}</h3></div><p>{project.description}</p></div></article>)}</div><div className="work-footer" data-reveal><span>Have a project that deserves a better first impression?</span><a className="text-link" href={whatsappUrl('Hi Creative Code Hub, I would like to discuss a website project.')} target="_blank" rel="noreferrer">Let’s talk <ButtonArrow /></a></div></section>
 
         <section className="section section-services page-width" id="services"><SectionIntro eyebrow="What we do" title={<>Everything your brand needs to <span>stand out.</span></>} copy="Website development leads the way. The rest of our creative toolkit helps your business look consistent, credible and ready for its next customer." /><div className="service-grid">{services.map((service, index) => <a className={`service-card ${index === 0 ? 'service-card-featured' : ''} ${index > 3 ? 'service-card-creative' : ''}`} href={service.href} key={service.title} data-reveal><div className="service-card-top"><span className="service-icon"><Icon name={service.icon} size={21} /></span><span className="card-index">0{index + 1}</span></div><div className="service-card-body"><h3>{service.title}</h3><p>{service.text}</p></div><span className="service-link">Explore service <Icon name="arrowUpRight" size={16} /></span><span className="card-glow" aria-hidden="true" /></a>)}</div><div className="service-footnote" data-reveal><span className="eyebrow">Need something specific?</span><a href={whatsappUrl('Hi Creative Code Hub, I have a custom digital project in mind.')} target="_blank" rel="noreferrer">Tell us what you are building <ButtonArrow /></a></div></section>
 
@@ -147,7 +155,7 @@ function App() {
       </main>
 
       <footer className="site-footer page-width"><div className="footer-top"><a className="brand" href="#home"><LogoMark /><span className="brand-text"><strong>Creative Code Hub</strong><small>Where code meets creativity.</small></span></a><p>Beautiful websites. Better business opportunities.</p><a className="footer-back-top" href="#home">Back to top <Icon name="arrowUpRight" size={16} /></a></div><div className="footer-grid"><div><span className="footer-label">Explore</span><a href="#services">Services</a><a href="#work">Selected work</a><a href="#process">Our process</a><a href="#faq">FAQs</a></div><div><span className="footer-label">Services</span>{services.slice(0, 4).map((service) => <a href={service.href} key={service.title}>{service.title}</a>)}</div><div><span className="footer-label">Start here</span><a href={whatsappUrl()} target="_blank" rel="noreferrer">Chat on WhatsApp</a><a href={`mailto:${brand.email}`}>{brand.email}</a>{brand.phoneNumbers.map((number) => number.type === 'whatsapp' ? <a href={whatsappUrl()} target="_blank" rel="noreferrer" key={number.value}>{number.display} · WhatsApp</a> : <a href={`tel:${number.value}`} key={number.value}>{number.display} · Call</a>)}<span className="footer-note">Privacy & terms shared before project start.</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Creative Code Hub. All rights reserved.</span><span>Built with intention in Lucknow, India.</span></div></footer>
-      <a className="floating-whatsapp" href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="Chat with Creative Code Hub on WhatsApp"><Icon name="message" size={20} /><span>Let’s talk</span></a>
+      <a className="floating-whatsapp" href={whatsappUrl()} target="_blank" rel="noreferrer" aria-label="Let’s talk with Creative Code Hub on WhatsApp"><Icon name="message" size={20} /><span>Let’s talk</span></a>
     </div>
   )
 }
