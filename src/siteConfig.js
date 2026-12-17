@@ -28,6 +28,9 @@ export const navLinks = [
 ]
 
 export const services = [
+  { title: 'Application Development', text: 'Useful web and mobile applications built around your users, workflows and the next stage of your business.', icon: 'code', href: '/application-development-lucknow/' },
+  { title: 'Software Development', text: 'Custom dashboards, portals and business software that reduce manual work and make operations easier to manage.', icon: 'layers', href: '/software-development-lucknow/' },
+  { title: 'SEO, AEO & GEO', text: 'Search and answer-engine visibility built around technical SEO, useful content, local intent and generative discovery.', icon: 'compass', href: '/seo-services-lucknow/' },
   { title: 'Business Website Development', text: 'A polished, fast and mobile-first website that makes your business easier to trust and easier to contact.', icon: 'browser', href: '/website-development-lucknow/' },
   { title: 'Landing Page Development', text: 'Focused pages for campaigns, services and offers—with a clear path from first click to enquiry.', icon: 'layers', href: '/landing-page-design-lucknow/' },
   { title: 'E-commerce Website Development', text: 'A considered online store experience for businesses ready to present products and sell with confidence.', icon: 'cart', href: '/ecommerce-website-development-lucknow/' },
@@ -67,6 +70,8 @@ export const pricing = [
 ]
 
 export const faqs = [
+  { question: 'Do you support AEO and GEO as part of SEO?', answer: 'Yes. We structure useful, direct content and clear service signals for traditional search, answer engines and generative discovery while keeping technical SEO, local intent and human readability at the center.' },
+  { question: 'What is the difference between SEO, AEO and GEO?', answer: 'SEO helps pages earn visibility in search results. AEO makes answers easier for search features and assistants to understand. GEO improves how a business and its services are represented across generative search experiences.' },
   { question: 'How much does a business website cost?', answer: `Business websites start from ${businessWebsitePrice}. This includes ${businessWebsiteIncludes}; the final quote depends on the number of pages, content, functionality, integrations and level of custom design required.` },
   { question: 'How long does website development take?', answer: 'The timeline depends on the project scope and how quickly content and feedback are available. We will share a realistic timeline before work begins.' },
   { question: 'Will my website work on mobile phones?', answer: 'Yes. Mobile-first layouts, comfortable tap targets and responsive testing are part of the build process.' },

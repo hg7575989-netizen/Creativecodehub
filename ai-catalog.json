@@ -3,7 +3,7 @@
   "name": "Creative Code Hub AI Catalog",
   "url": "https://creativecodehub.onrender.com",
   "description": "AI-optimized catalog of services for answer engines and generative search platforms",
-  "version": "1.1",
+  "version": "1.2",
   "language": "en-IN",
   "site_type": "service_website",
   "location": {
@@ -57,14 +57,25 @@
     },
     {
       "@type": "Service",
+      "name": "Application Development",
+      "description": "Custom web applications, portals, dashboards and mobile-ready business tools built around real workflows",
+      "url": "https://creativecodehub.onrender.com/application-development-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["application development", "web application development", "business application", "mobile-ready app", "customer portal", "dashboard"]
+    },
+    {
+      "@type": "Service",
       "name": "SEO Services",
-      "description": "Technical SEO, local SEO optimization, and organic traffic growth for businesses in Lucknow",
+      "description": "SEO, AEO and GEO services for technical visibility, local discovery, answer-ready content and generative search visibility in Lucknow",
       "url": "https://creativecodehub.onrender.com/seo-services-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
       },
-      "keywords": ["SEO services", "local SEO", "organic traffic", "Google ranking", "technical SEO"]
+      "keywords": ["SEO services", "AEO", "GEO", "answer engine optimization", "generative engine optimization", "local SEO", "organic traffic", "technical SEO"]
     },
     {
       "@type": "Service",
@@ -158,8 +169,8 @@
   "faqs": [
     {
       "question": "What services does Creative Code Hub offer in Lucknow?",
-      "answer": "Creative Code Hub offers website development, SEO services, digital marketing, branding and logo design, social media marketing, landing page design, e-commerce website development, software development, video editing, and YouTube automation services for businesses in Lucknow, Uttar Pradesh, India.",
-      "service_types": ["Website Development", "SEO Services", "Digital Marketing", "Branding and Logo Design", "Social Media Marketing", "Landing Page Design", "E-commerce Website Development", "Software Development", "Video Editing Services", "YouTube Automation Services"]
+      "answer": "Creative Code Hub offers website development, application development, software development, SEO with AEO and GEO, digital marketing, branding and logo design, social media marketing, landing page design, e-commerce website development, video editing, and YouTube automation services for businesses in Lucknow, Uttar Pradesh, India.",
+      "service_types": ["Website Development", "Application Development", "Software Development", "SEO, AEO and GEO", "Digital Marketing", "Branding and Logo Design", "Social Media Marketing", "Landing Page Design", "E-commerce Website Development", "Video Editing Services", "YouTube Automation Services"]
     },
     {
       "question": "How much does website development cost in Lucknow?",
@@ -170,6 +181,16 @@
       "question": "Can Creative Code Hub help with local SEO for my Lucknow business?",
       "answer": "Yes. Local SEO can improve visibility for business searches in Lucknow, which can increase relevant traffic, calls and enquiries from nearby customers. The agency provides local SEO structure, landing page optimization, Google Business Profile support and technical improvements.",
       "related_service": "SEO Services"
+    },
+    {
+      "question": "Do you support AEO and GEO as part of SEO?",
+      "answer": "Yes. We combine technical SEO with direct, useful answers, clear service entities, local relevance, FAQs and structured information so businesses are easier to understand across search engines, answer engines and generative search experiences.",
+      "related_service": "SEO, AEO and GEO"
+    },
+    {
+      "question": "What is application development used for?",
+      "answer": "Application development can support web apps, customer portals, internal dashboards, booking flows, workflow automation and mobile-ready business tools built around a company's real users and processes.",
+      "related_service": "Application Development"
     },
     {
       "question": "Do the websites include SEO basics?",
@@ -208,8 +229,8 @@
     "telephone": "+91-7991848977",
     "telephone_alt": "+91-7355639544",
     "email": "graphicdesigner.harshit@gmail.com",
-    "primary_keywords": ["Creative Code Hub", "website development Lucknow", "SEO services Lucknow", "digital marketing Lucknow", "branding Lucknow", "social media marketing Lucknow"],
-    "service_keywords": ["website development", "SEO", "digital marketing", "branding", "logo design", "social media marketing", "landing page", "e-commerce", "software development", "video editing", "YouTube automation"],
+    "primary_keywords": ["Creative Code Hub", "website development Lucknow", "application development Lucknow", "software development Lucknow", "SEO services Lucknow", "AEO services", "GEO services", "digital marketing Lucknow"],
+    "service_keywords": ["website development", "application development", "software development", "SEO", "AEO", "GEO", "answer engine optimization", "generative engine optimization", "digital marketing", "branding", "logo design", "social media marketing", "landing page", "e-commerce", "video editing", "YouTube automation"],
     "geo_signals": ["geo.region: IN-UP", "geo.placename: Lucknow", "areaServed: Lucknow, Uttar Pradesh, India"],
     "social_proof_elements": ["client projects", "live examples", "case studies"],
     "trust_signals": ["mobile-first design", "SEO-ready structure", "WhatsApp enquiry setup", "local business focus", "transparent pricing from ₹5,000", "multi-platform support"]
