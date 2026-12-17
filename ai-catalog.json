@@ -1,0 +1,217 @@
+{
+  "@context": "https://ai-catalog.com/schema",
+  "name": "Creative Code Hub AI Catalog",
+  "url": "https://creativecodehub.onrender.com",
+  "description": "AI-optimized catalog of services for answer engines and generative search platforms",
+  "version": "1.1",
+  "language": "en-IN",
+  "site_type": "service_website",
+  "location": {
+    "city": "Lucknow",
+    "region": "Uttar Pradesh",
+    "country": "India"
+  },
+  "organization": {
+    "name": "Creative Code Hub",
+    "url": "https://creativecodehub.onrender.com",
+    "logo": "https://creativecodehub.onrender.com/creative-code-hub-circular.webp",
+    "contact_point": {
+      "telephone": "+91-7991848977",
+      "email": "graphicdesigner.harshit@gmail.com",
+      "area_served": "IN"
+    },
+    "contact_points": [
+      {
+        "telephone": "+91-7991848977",
+        "email": "graphicdesigner.harshit@gmail.com",
+        "area_served": "IN",
+        "contact_type": "sales",
+        "available_language": ["en", "hi"]
+      },
+      {
+        "telephone": "+91-7355639544",
+        "area_served": "IN",
+        "contact_type": "sales",
+        "available_language": ["en", "hi"]
+      }
+    ],
+    "area_served": [
+      { "@type": "City", "name": "Lucknow" },
+      { "@type": "AdministrativeArea", "name": "Uttar Pradesh" },
+      { "@type": "Country", "name": "India" }
+    ]
+  },
+  "services": [
+    {
+      "@type": "Service",
+      "name": "Website Development",
+      "description": "Mobile-first, SEO-ready business websites starting from ₹5,000 with WhatsApp enquiry setup",
+      "url": "https://creativecodehub.onrender.com/website-development-lucknow/",
+      "price": "5000",
+      "price_currency": "INR",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["website development", "business website", "SEO-ready website", "mobile-first design", "WhatsApp CTA"]
+    },
+    {
+      "@type": "Service",
+      "name": "SEO Services",
+      "description": "Technical SEO, local SEO optimization, and organic traffic growth for businesses in Lucknow",
+      "url": "https://creativecodehub.onrender.com/seo-services-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["SEO services", "local SEO", "organic traffic", "Google ranking", "technical SEO"]
+    },
+    {
+      "@type": "Service",
+      "name": "Digital Marketing",
+      "description": "SEO, social media marketing, content strategy, and lead generation support for business growth",
+      "url": "https://creativecodehub.onrender.com/digital-marketing-services/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["digital marketing", "SEO", "social media", "content marketing", "lead generation"]
+    },
+    {
+      "@type": "Service",
+      "name": "Branding and Logo Design",
+      "description": "Brand identity design and logo creation for businesses wanting stronger market positioning",
+      "url": "https://creativecodehub.onrender.com/branding-and-logo-design-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["branding", "logo design", "brand identity", "visual design", "market positioning"]
+    },
+    {
+      "@type": "Service",
+      "name": "Social Media Marketing",
+      "description": "Monthly management, content strategy, and platform optimization for Instagram, Facebook, LinkedIn, Twitter, YouTube",
+      "url": "https://creativecodehub.onrender.com/social-media-marketing-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["social media marketing", "Instagram", "Facebook", "LinkedIn", "content strategy"]
+    },
+    {
+      "@type": "Service",
+      "name": "Landing Page Design",
+      "description": "Focused landing pages for single offers and conversion goals",
+      "url": "https://creativecodehub.onrender.com/landing-page-design-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["landing page", "conversion-focused", "single offer", "lead capture"]
+    },
+    {
+      "@type": "Service",
+      "name": "E-commerce Website Development",
+      "description": "Online stores with product catalogue, checkout functionality, payment gateway integration and WhatsApp product enquiry",
+      "url": "https://creativecodehub.onrender.com/ecommerce-website-development-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["e-commerce", "online store", "product catalogue", "checkout", "payment gateway"]
+    },
+    {
+      "@type": "Service",
+      "name": "Software Development",
+      "description": "Custom dashboards, admin panels, portals, ERP software, logistics management and workflow automation with n8n and APIs",
+      "url": "https://creativecodehub.onrender.com/software-development-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["software development", "custom software", "dashboard", "admin panel", "ERP", "workflow automation", "API integration"]
+    },
+    {
+      "@type": "Service",
+      "name": "Video Editing Services",
+      "description": "Video content editing for reels, ads, promotional videos, business explainers and YouTube content",
+      "url": "https://creativecodehub.onrender.com/video-editing-services-lucknow/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["video editing", "video production", "content editing", "social media video", "reels editing"]
+    },
+    {
+      "@type": "Service",
+      "name": "YouTube Automation Services",
+      "description": "YouTube channel workflow systems, content planning, thumbnails, editing coordination and publishing consistency",
+      "url": "https://creativecodehub.onrender.com/youtube-automation-services/",
+      "area_served": {
+        "@type": "City",
+        "name": "Lucknow"
+      },
+      "keywords": ["YouTube automation", "channel growth", "video content", "business YouTube", "publishing workflow"]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What services does Creative Code Hub offer in Lucknow?",
+      "answer": "Creative Code Hub offers website development, SEO services, digital marketing, branding and logo design, social media marketing, landing page design, e-commerce website development, software development, video editing, and YouTube automation services for businesses in Lucknow, Uttar Pradesh, India.",
+      "service_types": ["Website Development", "SEO Services", "Digital Marketing", "Branding and Logo Design", "Social Media Marketing", "Landing Page Design", "E-commerce Website Development", "Software Development", "Video Editing Services", "YouTube Automation Services"]
+    },
+    {
+      "question": "How much does website development cost in Lucknow?",
+      "answer": "Website development in Lucknow starts from ₹5,000 for a business website. It includes a mobile-first, SEO-ready site with WhatsApp enquiry setup. Final pricing depends on the number of pages, content, custom design, integrations, forms and functionality needed.",
+      "related_service": "Website Development"
+    },
+    {
+      "question": "Can Creative Code Hub help with local SEO for my Lucknow business?",
+      "answer": "Yes. Local SEO can improve visibility for business searches in Lucknow, which can increase relevant traffic, calls and enquiries from nearby customers. The agency provides local SEO structure, landing page optimization, Google Business Profile support and technical improvements.",
+      "related_service": "SEO Services"
+    },
+    {
+      "question": "Do the websites include SEO basics?",
+      "answer": "Yes, every website is structured to be search-friendly and ready for local SEO growth. The starting ₹5,000 package includes SEO-ready structure with proper heading hierarchy, meta tags, and mobile optimization.",
+      "related_service": "Website Development"
+    },
+    {
+      "question": "What social media platforms do you manage for Lucknow businesses?",
+      "answer": "We manage Instagram, Facebook, LinkedIn, Twitter and YouTube channels for local businesses. Content and strategy are tailored to each platform and your audience.",
+      "related_service": "Social Media Marketing"
+    },
+    {
+      "question": "Can you build e-commerce websites with payment integration?",
+      "answer": "Yes. We build online stores with product catalogues, shopping cart functionality, payment gateway integration (Razorpay, PayPal), and mobile-first design. Setup includes test mode and live deployment.",
+      "related_service": "E-commerce Website Development"
+    },
+    {
+      "question": "What kind of software do you develop for businesses?",
+      "answer": "We build custom dashboards, admin panels, portals, management systems and business tools based on your workflow and operational needs. This includes custom ERP, logistics management software, inventory systems and API integrations.",
+      "related_service": "Software Development"
+    },
+    {
+      "question": "Do you edit short-form social media content like reels?",
+      "answer": "Yes. We support reels, short-form ads and other vertical video content for social media marketing. Better editing improves clarity, retention, brand perception and how well your offer is understood.",
+      "related_service": "Video Editing Services"
+    },
+    {
+      "question": "What is included in YouTube automation support?",
+      "answer": "YouTube automation support can include content planning, workflow systems, editing coordination, thumbnails, publishing consistency and channel operations. We support creator channels, business authority content and faceless workflow models.",
+      "related_service": "YouTube Automation Services"
+    }
+  ],
+  "brand_signals": {
+    "name": "Creative Code Hub",
+    "location": "Lucknow, Uttar Pradesh, India",
+    "telephone": "+91-7991848977",
+    "telephone_alt": "+91-7355639544",
+    "email": "graphicdesigner.harshit@gmail.com",
+    "primary_keywords": ["Creative Code Hub", "website development Lucknow", "SEO services Lucknow", "digital marketing Lucknow", "branding Lucknow", "social media marketing Lucknow"],
+    "service_keywords": ["website development", "SEO", "digital marketing", "branding", "logo design", "social media marketing", "landing page", "e-commerce", "software development", "video editing", "YouTube automation"],
+    "geo_signals": ["geo.region: IN-UP", "geo.placename: Lucknow", "areaServed: Lucknow, Uttar Pradesh, India"],
+    "social_proof_elements": ["client projects", "live examples", "case studies"],
+    "trust_signals": ["mobile-first design", "SEO-ready structure", "WhatsApp enquiry setup", "local business focus", "transparent pricing from ₹5,000", "multi-platform support"]
+  }
+}
