@@ -127,7 +127,7 @@ function App() {
               <h1>Websites for <span>Lucknow businesses.</span><br />Easy <span>WhatsApp enquiries.</span></h1>
               <p className="hero-lede">We build clear, mobile-first websites that make it easy for your customers to understand your business and enquire on WhatsApp.</p>
               <p className="hero-offer">Business websites from {businessWebsitePrice} · {businessWebsiteIncludes}</p>
-              <div className="hero-actions"><a className="button button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp par quote lo <ButtonArrow /></a><a className="button button-quiet" href="#work">See live work <Icon name="arrowUpRight" size={17} /></a></div>
+              <div className="hero-actions"><a className="button button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp par baat karein <ButtonArrow /></a><a className="button button-quiet" href="#work">See live work <Icon name="arrowUpRight" size={17} /></a></div>
               <div className="hero-note"><span className="status-pulse" aria-hidden="true" /><span>Design-led development</span><span className="note-divider" aria-hidden="true" /><span>WhatsApp-ready enquiries</span></div>
             </div>
             <div className="hero-visual" data-reveal>
