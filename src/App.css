@@ -274,11 +274,6 @@ body, .site-shell { color: var(--text); background: var(--bg); }
 .service-grid .service-card:nth-child(-n+3):hover, .service-grid .service-card:nth-child(-n+3):focus-visible { border-color: rgba(255, 176, 120, .56); background: linear-gradient(145deg, rgba(255, 123, 69, .2), #2b303c 68%); }
 .service-grid .service-card:nth-child(-n+3) .card-index, .service-grid .service-card:nth-child(-n+3) .service-link { color: var(--orange-light); }
 
-/* Repeat the reference background language across the rest of the homepage sections. */
-.section:not(.values-section), .comparison-section, .investment-section, .faq-section, .contact-section { isolation: isolate; overflow: hidden; }
-.section:not(.values-section)::before, .comparison-section::before, .investment-section::before, .faq-section::before, .contact-section::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent 0, transparent calc(50% - .5px), rgba(255, 177, 132, .045) 50%, transparent calc(50% + .5px), transparent 100%), linear-gradient(135deg, transparent 47%, rgba(255, 177, 132, .025) 49.7%, rgba(255, 177, 132, .065) 50%, rgba(255, 177, 132, .025) 50.3%, transparent 53%), linear-gradient(45deg, transparent 47%, rgba(255, 177, 132, .025) 49.7%, rgba(255, 177, 132, .065) 50%, rgba(255, 177, 132, .025) 50.3%, transparent 53%), repeating-linear-gradient(0deg, transparent 0, transparent 118px, rgba(255, 250, 246, .025) 119px, transparent 120px), radial-gradient(circle at 50% 50%, rgba(255, 177, 132, .06), transparent 28%); content: ''; opacity: .72; }
-.section:not(.values-section)>*, .comparison-section>*, .investment-section>*, .faq-section>*, .contact-section>* { position: relative; z-index: 1; }
-
 /* Subtle center-light grid inspired by the supplied reference image. */
 .values-section { position: relative; isolation: isolate; }
 .values-section::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent 0, transparent calc(50% - .5px), rgba(255, 250, 246, .06) 50%, transparent calc(50% + .5px), transparent 100%), repeating-linear-gradient(0deg, transparent 0, transparent 118px, rgba(255, 250, 246, .035) 119px, transparent 120px); content: ''; opacity: .7; }
