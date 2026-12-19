@@ -13,6 +13,10 @@ export const brand = {
   email: 'graphicdesigner.harshit@gmail.com',
   whatsappNumber: whatsappConfig.number,
   whatsappMessage: whatsappConfig.defaultMessage,
+  socialLinks: {
+    instagram: 'https://www.instagram.com/creative_codehub?avpt=NjJlZHk4Mmx4cHV0',
+    facebook: 'https://www.facebook.com/share/1Ch8L4R74Y/',
+  },
 }
 
 export const businessWebsitePrice = '₹5,000'

@@ -21,6 +21,29 @@
 .footer-grid a { font-size: .74rem; }
 .footer-bottom { font-size: .64rem; }
 
+html, body { overflow-x: clip; }
+.faq-section { content-visibility: visible; contain-intrinsic-size: auto; }
+.faq-item h3, .faq-item button, .faq-item button > span { visibility: visible; }
+.faq-item.is-open { opacity: 1 !important; transform: none !important; }
+.faq-item.is-open .faq-answer { display: block; }
+
+.social-contact-strip { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.social-contact-label { color: var(--faint); font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.social-contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.social-contact-action { display: inline-flex; align-items: center; gap: 9px; min-width: 170px; padding: 8px 12px; color: var(--text); border: 1px solid rgba(255, 176, 120, .26); border-radius: 12px; background: rgba(255, 123, 69, .08); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.social-contact-action:hover, .social-contact-action:focus-visible { border-color: var(--orange-light); background: rgba(255, 123, 69, .15); transform: translateY(-2px); }
+.social-contact-icon { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; color: var(--orange-light); border: 1px solid rgba(255, 176, 120, .35); border-radius: 9px; background: rgba(255, 123, 69, .12); }
+.social-contact-action small, .social-contact-action strong { display: block; }
+.social-contact-action small { color: var(--faint); font-size: .52rem; letter-spacing: .08em; text-transform: uppercase; }
+.social-contact-action strong { margin-top: 2px; color: var(--text); font-size: .7rem; }
+.site-footer .social-links, .page-footer > a { display: none; }
+
+@media (min-width: 761px) {
+  .social-contact-strip { position: relative; z-index: 3; display: block; max-width: 520px; margin-top: -150px; margin-right: auto; margin-left: max(32px, calc((100vw - 1180px) / 2)); margin-bottom: 0; }
+  .social-contact-label { display: block; margin-bottom: 12px; }
+  .social-contact-actions { justify-content: flex-start; }
+}
+
 @media (max-width: 760px) {
   .hero-lede { font-size: .94rem; }
   .section-intro p { font-size: .86rem; }
@@ -36,4 +59,7 @@
   .contact-copy > p { font-size: .82rem; }
   .form-grid label { font-size: .64rem; }
   .form-grid input, .form-grid select, .form-grid textarea { font-size: .72rem; }
+  .social-contact-strip { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .social-contact-actions { width: 100%; }
+  .social-contact-action { flex: 1 1 160px; }
 }
