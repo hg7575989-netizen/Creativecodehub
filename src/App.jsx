@@ -116,6 +116,21 @@ function App() {
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMenuOpen((current) => !current)}><Icon name={menuOpen ? 'plus' : 'menu'} size={22} /></button>
         <nav id="primary-navigation" className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
           {navLinks.map((link) => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>)}
+          <span className="nav-santa" aria-hidden="true" aria-label="Merry Christmas">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="20" r="8" fill="#fff" stroke="#e8e8e8" strokeWidth="1.5"/>
+              <ellipse cx="16" cy="16" rx="6" ry="5" fill="#d42a2a"/>
+              <ellipse cx="16" cy="12" rx="4.5" ry="4" fill="#d42a2a"/>
+              <circle cx="16" cy="9" r="3.5" fill="#f5e6d3"/>
+              <ellipse cx="16" cy="7" rx="3.5" ry="2" fill="#d42a2a"/>
+              <circle cx="14" cy="8" r="0.5" fill="#2d2d2d"/>
+              <circle cx="18" cy="8" r="0.5" fill="#2d2d2d"/>
+              <path d="M13 10 Q16 11 19 10" stroke="#2d2d2d" strokeWidth="1" strokeLinecap="round" fill="none"/>
+              <circle cx="16" cy="9.5" r="0.6" fill="#d42a2a"/>
+              <ellipse cx="16" cy="16.5" rx="1.5" ry="1" fill="#fff"/>
+              <circle cx="16" cy="20" r="2" fill="#fff"/>
+            </svg>
+          </span>
           <a className="nav-cta" href={whatsappUrl()} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Start your project <ButtonArrow /></a>
         </nav>
       </header>
