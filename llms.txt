@@ -2,14 +2,14 @@
 # https://llms.txt specification for LLM/crawler discovery
 
 site: Creative Code Hub
-url: https://creativecodehub.onrender.com
+url: https://creativecodehub.co.in
 description: Creative Code Hub - Digital agency in Lucknow offering website development, SEO, digital marketing, branding, social media marketing, landing page design, e-commerce development, video editing, and YouTube automation services for local businesses in Uttar Pradesh, India.
 language: en-IN
 
 organization:
   name: Creative Code Hub
-  url: https://creativecodehub.onrender.com
-  logo: https://creativecodehub.onrender.com/creative-code-hub-circular.webp
+  url: https://creativecodehub.co.in
+  logo: https://creativecodehub.co.in/creative-code-hub-circular.webp
   telephone: +91-7991848977
   email: graphicdesigner.harshit@gmail.com
   area_served: [Lucknow, Uttar Pradesh, India]
@@ -59,7 +59,7 @@ contact:
   whatsapp: +91-7991848977
   whatsapp_alt: +91-7355639544
   email: graphicdesigner.harshit@gmail.com
-  form: https://creativecodehub.onrender.com/contact
+  form: https://creativecodehub.co.in/contact
 
 ai_crawlers:
   - name: Claude

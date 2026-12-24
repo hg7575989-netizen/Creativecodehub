@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const publicDir = resolve(rootDir, 'public')
-const baseUrl = 'https://creativecodehub.onrender.com'
+const baseUrl = 'https://creativecodehub.co.in'
 const ignoredDirs = new Set(['.git', 'dist', 'node_modules', 'public', 'scripts', 'src'])
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Calcutta' }).format(new Date())
 

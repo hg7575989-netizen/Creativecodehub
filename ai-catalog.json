@@ -1,7 +1,7 @@
 {
   "@context": "https://ai-catalog.com/schema",
   "name": "Creative Code Hub AI Catalog",
-  "url": "https://creativecodehub.onrender.com",
+  "url": "https://creativecodehub.co.in",
   "description": "AI-optimized catalog of services for answer engines and generative search platforms",
   "version": "1.2",
   "language": "en-IN",
@@ -13,8 +13,8 @@
   },
   "organization": {
     "name": "Creative Code Hub",
-    "url": "https://creativecodehub.onrender.com",
-    "logo": "https://creativecodehub.onrender.com/creative-code-hub-circular.webp",
+    "url": "https://creativecodehub.co.in",
+    "logo": "https://creativecodehub.co.in/creative-code-hub-circular.webp",
     "contact_point": {
       "telephone": "+91-7991848977",
       "email": "graphicdesigner.harshit@gmail.com",
@@ -46,7 +46,7 @@
       "@type": "Service",
       "name": "Website Development",
       "description": "Mobile-first, SEO-ready business websites starting from ₹5,000 with WhatsApp enquiry setup",
-      "url": "https://creativecodehub.onrender.com/website-development-lucknow/",
+      "url": "https://creativecodehub.co.in/website-development-lucknow/",
       "price": "5000",
       "price_currency": "INR",
       "area_served": {
@@ -59,7 +59,7 @@
       "@type": "Service",
       "name": "Application Development",
       "description": "Custom web applications, portals, dashboards and mobile-ready business tools built around real workflows",
-      "url": "https://creativecodehub.onrender.com/application-development-lucknow/",
+      "url": "https://creativecodehub.co.in/application-development-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -70,7 +70,7 @@
       "@type": "Service",
       "name": "SEO Services",
       "description": "SEO, AEO and GEO services for technical visibility, local discovery, answer-ready content and generative search visibility in Lucknow",
-      "url": "https://creativecodehub.onrender.com/seo-services-lucknow/",
+      "url": "https://creativecodehub.co.in/seo-services-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -81,7 +81,7 @@
       "@type": "Service",
       "name": "Digital Marketing",
       "description": "SEO, social media marketing, content strategy, and lead generation support for business growth",
-      "url": "https://creativecodehub.onrender.com/digital-marketing-services/",
+      "url": "https://creativecodehub.co.in/digital-marketing-services/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -92,7 +92,7 @@
       "@type": "Service",
       "name": "Branding and Logo Design",
       "description": "Brand identity design and logo creation for businesses wanting stronger market positioning",
-      "url": "https://creativecodehub.onrender.com/branding-and-logo-design-lucknow/",
+      "url": "https://creativecodehub.co.in/branding-and-logo-design-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -103,7 +103,7 @@
       "@type": "Service",
       "name": "Social Media Marketing",
       "description": "Monthly management, content strategy, and platform optimization for Instagram, Facebook, LinkedIn, Twitter, YouTube",
-      "url": "https://creativecodehub.onrender.com/social-media-marketing-lucknow/",
+      "url": "https://creativecodehub.co.in/social-media-marketing-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -114,7 +114,7 @@
       "@type": "Service",
       "name": "Landing Page Design",
       "description": "Focused landing pages for single offers and conversion goals",
-      "url": "https://creativecodehub.onrender.com/landing-page-design-lucknow/",
+      "url": "https://creativecodehub.co.in/landing-page-design-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -125,7 +125,7 @@
       "@type": "Service",
       "name": "E-commerce Website Development",
       "description": "Online stores with product catalogue, checkout functionality, payment gateway integration and WhatsApp product enquiry",
-      "url": "https://creativecodehub.onrender.com/ecommerce-website-development-lucknow/",
+      "url": "https://creativecodehub.co.in/ecommerce-website-development-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -136,7 +136,7 @@
       "@type": "Service",
       "name": "Software Development",
       "description": "Custom dashboards, admin panels, portals, ERP software, logistics management and workflow automation with n8n and APIs",
-      "url": "https://creativecodehub.onrender.com/software-development-lucknow/",
+      "url": "https://creativecodehub.co.in/software-development-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -147,7 +147,7 @@
       "@type": "Service",
       "name": "Video Editing Services",
       "description": "Video content editing for reels, ads, promotional videos, business explainers and YouTube content",
-      "url": "https://creativecodehub.onrender.com/video-editing-services-lucknow/",
+      "url": "https://creativecodehub.co.in/video-editing-services-lucknow/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"
@@ -158,7 +158,7 @@
       "@type": "Service",
       "name": "YouTube Automation Services",
       "description": "YouTube channel workflow systems, content planning, thumbnails, editing coordination and publishing consistency",
-      "url": "https://creativecodehub.onrender.com/youtube-automation-services/",
+      "url": "https://creativecodehub.co.in/youtube-automation-services/",
       "area_served": {
         "@type": "City",
         "name": "Lucknow"

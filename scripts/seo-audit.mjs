@@ -32,7 +32,7 @@ for (const filePath of pageFiles) {
 
   if (!title || title.length > 80) failures.push(`${relativePath}: title is missing or longer than 80 characters`)
   if (!description || description.length < 50 || description.length > 170) failures.push(`${relativePath}: description should be 50-170 characters`)
-  if (!canonical || !canonical.startsWith('https://creativecodehub.onrender.com/')) failures.push(`${relativePath}: canonical is missing or points to the wrong host`)
+  if (!canonical || !canonical.startsWith('https://creativecodehub.co.in/')) failures.push(`${relativePath}: canonical is missing or points to the wrong host`)
   if (!robots.includes('index') || !robots.includes('follow')) failures.push(`${relativePath}: robots should allow indexing and following`)
   if (!ogTitle || !ogDescription || !ogImage) failures.push(`${relativePath}: Open Graph title, description and image are required`)
   if (twitterCard !== 'summary_large_image') failures.push(`${relativePath}: twitter card should be summary_large_image`)
