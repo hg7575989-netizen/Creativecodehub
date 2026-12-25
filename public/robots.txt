@@ -1,4 +1,35 @@
+# robots.txt for https://creativecodehub.co.in
+# All search engines and AI crawlers are welcome to index the public site.
+
 User-agent: *
+Allow: /
+Disallow: /node_modules/
+Disallow: /scripts/
+Disallow: /src/
+
+# AI search and assistant crawlers — explicitly allowed
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://creativecodehub.co.in/sitemap.xml

@@ -42,7 +42,9 @@ export const services = [
   { title: 'UI/UX Design', text: 'Thoughtful layouts, content hierarchy and interactions that help people understand what you do.', icon: 'design', href: '/branding-and-logo-design-lucknow/' },
   { title: 'Branding & Graphic Design', text: 'A visual language that gives your business a consistent, memorable point of view.', icon: 'compass', href: '/branding-and-logo-design-lucknow/' },
   { title: 'Social Media Creatives', text: 'On-brand visual content for the places your customers already spend their attention.', icon: 'grid', href: '/social-media-marketing-lucknow/' },
+  { title: 'Digital Marketing Services', text: 'SEO, performance ads and social media marketing that drive enquiries for Lucknow businesses.', icon: 'compass', href: '/digital-marketing-services/' },
   { title: 'Video Editing & Branding', text: 'Clearer stories, stronger edits and creative assets that help your message travel further.', icon: 'video', href: '/video-editing-services-lucknow/' },
+  { title: 'YouTube Automation Services', text: 'Faceless YouTube channel setup, video production and SEO-optimised publishing that scales your reach.', icon: 'video', href: '/youtube-automation-services/' },
 ]
 
 export const projects = [
