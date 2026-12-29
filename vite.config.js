@@ -25,7 +25,9 @@ function normalizeSeoHtml(html, hasPublicImage) {
   const attr = (tag, name) => tag.match(new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"', 'i'))?.[1]
   let notes = []
   let cleaned = html.replace(/<head\b[^>]*>([\s\S]*?)<\/head>/i, (full, originalHead) => {
-    let head = originalHead.replace(/<(meta|link)\b([^<>]*?)(?=\s*<)/gi, (tag, name, attributes) => {
+    const dedupedHead = originalHead.replace(/\/>[ \t]+\/>/g, '/>')
+    if (dedupedHead !== originalHead) notes.push('removed duplicate tag closers')
+    let head = dedupedHead.replace(/<(meta|link)\b([^<>]*?)(?=\s*<)/gi, (tag, name, attributes) => {
       notes.push('closed malformed ' + name + ' tag')
       return '<' + name + attributes.trimEnd().replace(/\/$/, '').trimEnd() + ' />\n    '
     })
