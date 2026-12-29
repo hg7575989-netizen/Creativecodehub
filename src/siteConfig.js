@@ -33,16 +33,16 @@ export const navLinks = [
 
 export const services = [
   { title: 'Application Development', text: 'Useful web and mobile applications built around your users, workflows and the next stage of your business.', icon: 'code', href: '/application-development-lucknow/' },
-  { title: 'Software Development', text: 'Custom dashboards, portals and business software that reduce manual work and make operations easier to manage.', icon: 'layers', href: '/software-development-lucknow/' },
-  { title: 'SEO, AEO & GEO', text: 'Search and answer-engine visibility built around technical SEO, useful content, local intent and generative discovery.', icon: 'compass', href: '/seo-services-lucknow/' },
-  { title: 'Business Website Development', text: 'A polished, fast and mobile-first website that makes your business easier to trust and easier to contact.', icon: 'browser', href: '/website-development-lucknow/' },
+  { title: 'Software Development', text: 'Custom software development for Indian businesses, including dashboards, client portals and tools that simplify everyday operations.', icon: 'layers', href: '/software-development-lucknow/' },
+  { title: 'SEO, AEO & GEO', text: 'SEO services for businesses across India, including technical SEO, on-page improvements, useful content and local search when relevant.', icon: 'compass', href: '/seo-services-lucknow/' },
+  { title: 'Business Website Development', text: 'Affordable custom website design and development for small businesses across India, with mobile-first layouts and WhatsApp enquiries.', icon: 'browser', href: '/website-development-lucknow/' },
   { title: 'Landing Page Development', text: 'Focused pages for campaigns, services and offers—with a clear path from first click to enquiry.', icon: 'layers', href: '/landing-page-design-lucknow/' },
-  { title: 'E-commerce Website Development', text: 'A considered online store experience for businesses ready to present products and sell with confidence.', icon: 'cart', href: '/ecommerce-website-development-lucknow/' },
+  { title: 'E-commerce Website Development', text: 'E-commerce website development for Indian retailers and product brands, from WhatsApp catalogues to full online stores and checkout.', icon: 'cart', href: '/ecommerce-website-development-lucknow/' },
   { title: 'Website Redesign', text: 'A sharper, more current digital presence when your existing website no longer reflects your work.', icon: 'spark', href: '/website-development-lucknow/' },
   { title: 'UI/UX Design', text: 'Thoughtful layouts, content hierarchy and interactions that help people understand what you do.', icon: 'design', href: '/branding-and-logo-design-lucknow/' },
   { title: 'Branding & Graphic Design', text: 'A visual language that gives your business a consistent, memorable point of view.', icon: 'compass', href: '/branding-and-logo-design-lucknow/' },
   { title: 'Social Media Creatives', text: 'On-brand visual content for the places your customers already spend their attention.', icon: 'grid', href: '/social-media-marketing-lucknow/' },
-  { title: 'Digital Marketing Services', text: 'SEO, performance ads and social media marketing that drive enquiries for Lucknow businesses.', icon: 'compass', href: '/digital-marketing-services/' },
+  { title: 'Digital Marketing Services', text: 'SEO, performance ads and social media marketing to help businesses across India reach relevant customers.', icon: 'compass', href: '/digital-marketing-services/' },
   { title: 'Video Editing & Branding', text: 'Clearer stories, stronger edits and creative assets that help your message travel further.', icon: 'video', href: '/video-editing-services-lucknow/' },
   { title: 'YouTube Automation Services', text: 'Faceless YouTube channel setup, video production and SEO-optimised publishing that scales your reach.', icon: 'video', href: '/youtube-automation-services/' },
 ]
@@ -78,7 +78,8 @@ export const pricing = [
 export const faqs = [
   { question: 'Do you support AEO and GEO as part of SEO?', answer: 'Yes. We structure useful, direct content and clear service signals for traditional search, answer engines and generative discovery while keeping technical SEO, local intent and human readability at the center.' },
   { question: 'What is the difference between SEO, AEO and GEO?', answer: 'SEO helps pages earn visibility in search results. AEO makes answers easier for search features and assistants to understand. GEO improves how a business and its services are represented across generative search experiences.' },
-  { question: 'How much does a business website cost?', answer: `Business websites start from ${businessWebsitePrice}. This includes ${businessWebsiteIncludes}; the final quote depends on the number of pages, content, functionality, integrations and level of custom design required.` },
+  { question: 'Do you provide website development services across India?', answer: 'Yes. Creative Code Hub is based in Lucknow and works with businesses across India. We can discuss your requirements, review designs and coordinate development remotely.' },
+  { question: 'How much does a business website cost in India?', answer: `Business websites start from ${businessWebsitePrice}. This includes ${businessWebsiteIncludes}; the final quote depends on the number of pages, content, functionality, integrations and level of custom design required.` },
   { question: 'How long does website development take?', answer: 'The timeline depends on the project scope and how quickly content and feedback are available. We will share a realistic timeline before work begins.' },
   { question: 'Will my website work on mobile phones?', answer: 'Yes. Mobile-first layouts, comfortable tap targets and responsive testing are part of the build process.' },
   { question: 'Can you redesign my existing website?', answer: 'Yes. We can review what is working, identify what is getting in the way and create a more current, clearer experience.' },
