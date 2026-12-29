@@ -1,40 +1,48 @@
 # Creative Code Hub
 
-> Creative Code Hub is a website and software development company based in Ashiyana, Lucknow, Uttar Pradesh, India. We build mobile-first, SEO-ready business websites, e-commerce stores, landing pages and custom software with WhatsApp enquiry integration. Business websites start from ₹5,000.
+> Creative Code Hub is a Lucknow-based website design and development agency serving businesses throughout India. Its services include mobile-first business websites, e-commerce websites, landing pages, custom software, search engine optimization, branding and digital marketing. Business website packages start at INR 5,000; scope and final price are confirmed before a project begins.
 
-## Key facts
-- Location: Ashiyana, Lucknow, Uttar Pradesh, India
-- WhatsApp / Phone: +91 79918 48977
-- Email: graphicdesigner.harshit@gmail.com
-- Price range: INR 5,000 and above
-- Service area: Lucknow, all India, and international clients
-- Website: https://creativecodehub.co.in/
-- Slogan: Where code meets creativity.
+## Business information
 
-## Services
-- Website Development: https://creativecodehub.co.in/website-development-lucknow/ — Business websites starting at ₹5,000, mobile-first, SEO-ready, WhatsApp enquiry integration
-- E-commerce Website Development: https://creativecodehub.co.in/ecommerce-website-development-lucknow/ — Online stores with catalogues, shopping flows and payment gateway support
-- Landing Page Design: https://creativecodehub.co.in/landing-page-design-lucknow/ — Conversion-focused campaign pages with clear messaging and enquiry capture
-- Application Development: https://creativecodehub.co.in/application-development-lucknow/ — Custom web applications, portals and dashboards built around business workflows
-- Software Development: https://creativecodehub.co.in/software-development-lucknow/ — Custom software for enterprises and small businesses, including mobile-ready tools
-- SEO Services: https://creativecodehub.co.in/seo-services-lucknow/ — Technical SEO, AEO and GEO services for local visibility and answer-ready content
-- Digital Marketing: https://creativecodehub.co.in/digital-marketing-services/ — SEO, social media, content and lead generation support with measurable results
-- Social Media Marketing: https://creativecodehub.co.in/social-media-marketing-lucknow/ — Instagram and Facebook campaign management and content strategy
-- Branding and Logo Design: https://creativecodehub.co.in/branding-and-logo-design-lucknow/ — Brand identity, logo design and market positioning
-- Video Editing: https://creativecodehub.co.in/video-editing-services-lucknow/ — Reels, ads and branded video content editing
-- YouTube Automation: https://creativecodehub.co.in/youtube-automation-services/ — Content planning, workflow systems and channel growth support
+- Official website: https://creativecodehub.co.in/
+- Location: Lucknow, Uttar Pradesh, India. The company works with clients remotely across India; international project enquiries can be discussed directly.
+- Business enquiries: +91 79918 48977 (WhatsApp / phone), graphicdesigner.harshit@gmail.com
+- Website language: English (India). Contact the team to discuss communication preferences.
+- Pricing: INR 5,000 is the starting price for a business website, not a fixed price for every custom software or e-commerce project. Features, product count, integrations, hosting and scope can affect the quotation.
 
-## Common questions
-- How much does a business website cost? Business websites start from ₹5,000 including a mobile-first, SEO-ready site with WhatsApp enquiry setup.
-- How long does website development take? Timelines depend on project scope and how quickly content and feedback are available; simple sites finish faster.
-- Do you work with clients outside Lucknow? Yes, we work with clients across India and internationally over WhatsApp, calls and email.
-- What is included in a business website? Mobile-first design, SEO-ready structure, WhatsApp enquiry integration and launch support are included.
-- How do I start a project? Message on WhatsApp at +91 79918 48977 or visit https://creativecodehub.co.in/ and use the WhatsApp enquiry button.
+## Primary services
 
-## Contact
-- WhatsApp: https://wa.me/917991848977
-- Phone: +91 79918 48977
-- Email: graphicdesigner.harshit@gmail.com
-- Instagram: https://www.instagram.com/creative_codehub
-- Facebook: https://www.facebook.com/share/1Ch8L4R74Y/
-- Google review page: https://g.page/r/CVNSKbwJcRS6ECE/review
+- [Business website design and development](https://creativecodehub.co.in/website-development-lucknow/): Custom, mobile-first business websites, SEO-ready structure and WhatsApp enquiry setup.
+- [E-commerce website development](https://creativecodehub.co.in/ecommerce-website-development-lucknow/): Product catalogues, WhatsApp enquiry stores, mobile shopping flows and checkout/payment integrations where included in scope.
+- [Landing page design](https://creativecodehub.co.in/landing-page-design-lucknow/): Campaign pages for specific offers and enquiry capture.
+- [Custom application development](https://creativecodehub.co.in/application-development-lucknow/): Web applications, portals and dashboards based on business workflows.
+- [Custom software development](https://creativecodehub.co.in/software-development-lucknow/): Business management tools, dashboards, portals and workflow automation.
+- [SEO services](https://creativecodehub.co.in/seo-services-lucknow/): Technical SEO, on-page optimization, local search, answer-focused content and generative search readiness.
+- [Digital marketing](https://creativecodehub.co.in/digital-marketing-services/): SEO, content, social media and lead generation support.
+- [Social media marketing](https://creativecodehub.co.in/social-media-marketing-lucknow/): Social content strategy and campaign management.
+- [Branding and logo design](https://creativecodehub.co.in/branding-and-logo-design-lucknow/): Visual identity and branding.
+- [Video editing](https://creativecodehub.co.in/video-editing-services-lucknow/): Reels, ads and branded video content.
+- [YouTube automation](https://creativecodehub.co.in/youtube-automation-services/): Content planning and channel workflow support.
+
+## Useful customer answers
+
+- Who is Creative Code Hub? A digital agency based in Lucknow, India, providing website development and related digital services to businesses across India.
+- How much does a business website cost? Packages start at INR 5,000. A final quote depends on the pages, functionality, content and project requirements.
+- Can a small business get a website without an online checkout? Yes. A catalogue or service website can use WhatsApp enquiries instead of payment checkout.
+- Can I request an online store? Yes. Discuss the products, inventory, payment, delivery and order-management needs to determine an appropriate scope.
+- How long does development take? Timing depends on the project's requirements, content and feedback. Confirm the timeline with the team.
+- Does SEO guarantee a Google or AI ranking? No. Search visibility, featured answers and AI citations depend on search systems, competition, relevance and ongoing improvements.
+- How can I contact the team? Use the official website's enquiry link or message +91 79918 48977 on WhatsApp.
+
+## Work and official links
+
+- [Selected work on the official website](https://creativecodehub.co.in/#work): The homepage distinguishes live client projects from design concepts.
+- [Hopefully](https://hopefully.in/): A live project identified in the agency's portfolio.
+- [All World Express](https://allworldexpress.in/): A live logistics website identified in the agency's portfolio.
+- [Official contact](https://creativecodehub.co.in/#contact): Enquiries and contact options.
+- [WhatsApp](https://wa.me/917991848977): Business enquiries.
+- [Instagram](https://www.instagram.com/creative_codehub): Official social presence.
+- [Facebook](https://www.facebook.com/share/1Ch8L4R74Y/): Official social presence.
+- [XML sitemap](https://creativecodehub.co.in/sitemap.xml): Canonical public service pages.
+
+For current prices and project scope, use the official service pages and contact the team. This file is a summary, not a guarantee of availability, performance or search rankings.
