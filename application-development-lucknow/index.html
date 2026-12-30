@@ -111,6 +111,38 @@
       @media(max-width:940px){.app-intro,.app-split,.app-cases {grid-template-columns:1fr}.app-intro>div p,.app-split>div:first-child {max-width:64ch}.appt {width:100%;max-width:560px;justify-self:center}.apps h1 {font-size:clamp(2.1rem,7vw,3.5rem)}.app-cases {gap:14px}}
       @media(max-width:650px){.page-shell {padding:12px}.page-topbar {flex-direction:row;top:6px;gap:6px;padding:10px 12px;border-radius:20px}.page-topbar .brand {font-size:.9rem;gap:7px}.page-topbar .brand img {width:32px;height:32px}.page-topbar .top-actions {width:auto}.page-topbar .button-secondary {display:none}.page-topbar .button-primary {min-height:42px;padding:0 13px;font-size:.8rem}.app-intro {padding:26px 17px 15px;margin-top:14px;border-radius:22px}.apps h1 {font-size:clamp(1.9rem,8.65vw,3rem);overflow-wrap:anywhere}.app-intro>div p {font-size:1rem}.app-actions {gap:4px;justify-content:center}.apps .button {padding:10px 15px;white-space:normal;text-align:center}.appt {padding:15px;margin:0 -7px;width:calc(100% + 14px)}.appt-head .sample {font-size:.68rem;padding:4px 6px}.appt-head {font-size:1rem}.slots label,.slot-row,.slot-row span {font-size:.77rem}.app-steps li {padding-left:46px}.apps .cta-banner {padding:30px 16px}.apps .eyebrow {letter-spacing:.08em;font-size:.69rem}.app-block {padding-inline:6px}}
       @media(max-width:395px){.app-intro .eyebrow:before {display:none}.slot-row {padding:10px 4px}.appt-logo {display:none}.appt-head .sample {margin-left:0}.page-topbar .brand img {width:27px;height:27px}.page-topbar .brand {font-size:.8rem}.page-topbar .button-primary {padding:0 10px}.slots {gap:4px}.slots label {font-size:.73rem}}
+      .apps [hidden] {display:none!important}
+      .apps .app-intro>div .browser-note {font-size:.88rem;margin-top:15px;color:#f0c5aa}
+      .app-nav {display:flex;align-items:center;flex-wrap:wrap;gap:0 26px;margin:6px 1.3% 0;padding:9px 0;border-bottom:1px solid var(--rule)}
+      .app-nav a,.apps .case-plan {display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.93rem;color:var(--peach)}
+      .app-nav a:hover,.apps .case-plan:hover,.work-notes a:hover {text-decoration:underline;text-underline-offset:4px}
+      .apps .case-plan {border-top:1px solid var(--rule);margin-top:18px;padding-top:8px;justify-content:space-between}
+      .plan-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(24px,4vw,52px);margin-top:30px;align-items:start}
+      .plan-inputs fieldset {min-width:0;border:none;padding:0;margin:0 0 26px}
+      .plan-inputs legend {padding:0;margin-bottom:12px;font-weight:700;font-size:1.05rem}
+      .plan-inputs legend span {color:var(--peach);font-size:.86rem;margin-right:8px}
+      .plan-inputs fieldset div {display:flex;flex-wrap:wrap;gap:8px}
+      .plan-inputs label {display:flex;gap:9px;align-items:center;padding:9px 14px;min-height:46px;cursor:pointer;font-size:.91rem;font-weight:700;background:#1b1b22;border:1px solid #54525b;border-radius:12px}
+      .plan-inputs label:has(:checked) {background:#39281f;color:#ffd3b6;border-color:var(--peach)}
+      .plan-inputs label:hover {border-color:#ffd4b9}
+      .plan-inputs input {accent-color:var(--peach);width:16px;height:16px;margin:0}
+      .apps .plan-inputs p,.apps .work-notes p {font-size:.92rem}
+      .scope-result {padding:clamp(18px,2.3vw,32px);border:1px solid #544239;background:linear-gradient(135deg,#302621,#1c1c24 66%);border-radius:20px}
+      .scope-result h3 {font-size:1.45rem;line-height:1.25}
+      .scope-result dl {margin:18px 0}
+      .scope-result dt {color:var(--peach);font-weight:800;font-size:.84rem;margin-top:14px}
+      .scope-result dd {margin:3px 0 0;line-height:1.5;color:#f4efeb;font-size:.96rem}
+      .scope-result details {border-top:1px solid #594a41;font-size:.92rem}
+      .scope-result #plan-message {white-space:pre-line;font-size:.91rem}
+      .scope-result .button {margin:18px 0 9px;width:100%;height:auto}
+      .scope-result small {display:block;font-size:.81rem;color:var(--body);line-height:1.45;text-align:center}
+      .work-notes {margin-top:28px;border-left:2px solid var(--peach);padding-left:18px}
+      .work-notes a {color:var(--peach);font-weight:700;display:inline-block;padding:12px 0}
+      .app-block .quote-list {padding:0 0 0 22px;color:var(--body);margin:12px 0 24px;line-height:1.6}
+      .quote-list li+li {margin-top:10px}
+      .quote-list strong {color:var(--text)}
+      @media(max-width:940px){.plan-grid {grid-template-columns:minmax(0,1fr)}.app-nav {gap:0 18px}.plan-inputs fieldset {margin-bottom:18px}}
+      @media(max-width:520px){.plan-inputs label {font-size:.86rem;padding:10px 12px}.app-nav {gap:0 14px}.app-nav a {font-size:.85rem}.scope-result h3 {font-size:1.28rem}.app-intro .app-actions {margin-top:18px}}
     </style>
     <script type="application/ld+json">
       {
@@ -263,6 +295,7 @@
             <span class="eyebrow">Creative Code Hub &nbsp; / &nbsp; Business apps</span>
             <h1 id="app-title">Web Application Development <span>in Lucknow</span></h1>
             <p>When a customer changes a booking on WhatsApp, who updates the diary? We build custom web apps that keep bookings, orders and customer requests in one place, so your team can see what needs doing next.</p>
+            <p class="browser-note">Runs in a phone or desktop browser. No app store download needed.</p>
             <div class="app-actions"><a class="button button-primary" href="https://wa.me/917991848977?text=Hi%20Creative%20Code%20Hub%2C%20I%20would%20like%20a%20quote%20for%20a%20web%20application.%20Can%20we%20discuss%20what%20my%20team%20needs%3F" data-whatsapp-message="Hi Creative Code Hub, I would like a quote for a web application. Can we discuss what my team needs?">Get a quote on WhatsApp</a><a href="#examples" class="quiet">See examples ↓</a></div>
           </div>
           <section class="appt" aria-label="Fictional salon booking demo">
@@ -282,6 +315,8 @@
               <small>Sample data only. No appointment is booked.</small>
             </section>
         </section>
+
+        <nav class="app-nav" aria-label="On this page"><a href="#examples">Examples</a><a href="#plan" id="plan-link" hidden>Build a brief</a><a href="#scope">Website or app?</a><a href="#delivery">Process &amp; work</a><a href="#quote">Costs</a><a href="#faq">FAQs</a></nav>
         <section class="app-block" id="examples">
           <span class="eyebrow">Three examples</span>
           <h2>What could your first version do?</h2>
@@ -292,6 +327,7 @@
               <p>Two staff members agree to the same slot over the phone.</p>
               <p>Keep one calendar. A confirmed booking blocks the slot for everyone. A cancellation opens it again.</p>
               <small>Later, if needed</small><strong>Deposits and reminders</strong>
+              <a href="#plan" data-plan="0" class="case-plan" hidden>Plan my booking app <span aria-hidden="true">↘</span></a>
             </article>
             <article>
               <span>02 &nbsp;/&nbsp; Boutique or furniture shop</span>
@@ -299,6 +335,7 @@
               <p>Customers call to ask whether an order is ready.</p>
               <p>Give each customer a private order page. Staff can update the stage from “In production” to “Ready for pickup”.</p>
               <small>Later, if needed</small><strong>Delivery tracking</strong>
+              <a href="#plan" data-plan="1" class="case-plan" hidden>Plan my order portal <span aria-hidden="true">↘</span></a>
             </article>
             <article>
               <span>03 &nbsp;/&nbsp; Repair or installation service</span>
@@ -306,7 +343,35 @@
               <p>A request disappears in a group chat between shifts.</p>
               <p>Assign each job to a technician with a due date. Show unassigned and overdue jobs first when the next shift signs in.</p>
               <small>Later, if needed</small><strong>Route planning</strong>
+              <a href="#plan" data-plan="2" class="case-plan" hidden>Plan my job dashboard <span aria-hidden="true">↘</span></a>
             </article>
+          </div>
+        </section>
+        <section class="app-block" id="plan" aria-labelledby="plan-heading" hidden>
+          <span class="eyebrow">Project planner</span>
+          <h2 id="plan-heading" tabindex="-1">What should your app do first?</h2>
+          <div class="plan-grid">
+            <div class="plan-inputs">
+              <fieldset><legend><span>01</span> What needs tracking?</legend>
+                <div><label><input type="radio" name="plan0" value="0" checked>Bookings</label><label><input type="radio" name="plan0" value="1">Orders</label><label><input type="radio" name="plan0" value="2">Field jobs</label></div>
+              </fieldset>
+              <fieldset><legend><span>02</span> Who needs access?</legend>
+                <div><label><input type="radio" name="plan1" value="0" checked>Staff only</label><label><input type="radio" name="plan1" value="1">Staff and customers</label></div>
+              </fieldset>
+              <fieldset><legend><span>03</span> What do you use today?</legend>
+                <div><label><input type="radio" name="plan2" value="0" checked>WhatsApp or paper</label><label><input type="radio" name="plan2" value="1">Spreadsheets</label><label><input type="radio" name="plan2" value="2">Existing software</label></div>
+              </fieldset>
+              <p>Try different choices. No name or contact details needed here.</p>
+            </div>
+            <div class="scope-result">
+              <div aria-live="polite" aria-atomic="true">
+                <h3 id="plan-title"></h3>
+                <dl><dt>Build first</dt><dd id="plan-line0"></dd><dt>Test before launch</dt><dd id="plan-line1"></dd><dt>Check the cost of</dt><dd id="plan-line2"></dd><dt>Consider later</dt><dd id="plan-line3"></dd></dl>
+              </div>
+              <details><summary>Preview WhatsApp message</summary><p id="plan-message"></p></details>
+              <a id="plan-chat" class="button button-primary" href="https://wa.me/917991848977?text=Hi%20Creative%20Code%20Hub%2C%20can%20we%20discuss%20my%20web%20app%20project%3F" data-whatsapp-message="Hi Creative Code Hub, can we discuss my web app project?">Open brief in WhatsApp</a>
+              <small>WhatsApp opens a draft. Edit it before you send.</small>
+            </div>
           </div>
         </section>
         <section class="app-block app-split" id="scope">
@@ -321,13 +386,31 @@
           </div>
         </section>
         <section class="app-block app-split" id="delivery">
-          <div><span class="eyebrow">From idea to launch</span><h2>How we plan a web app with you</h2><p>One useful test for the first release is whether someone can finish a real task without keeping a second record in a spreadsheet.</p></div>
+          <div><span class="eyebrow">From idea to launch</span><h2>How we plan a web app with you</h2><p>One useful test for the first release is whether someone can finish a real task without keeping a second record in a spreadsheet.</p>
+            <aside class="work-notes"><h3>See our website work</h3>
+              <p>Hopefully shows how we guide visitors from a service description to an enquiry. All World Express shows how we organise logistics services for customers. Both are website projects. The salon app above is a demo.</p>
+              <a href="/#work">View both projects in our portfolio →</a>
+            </aside>
+          </div>
           <ol class="app-steps">
             <li><h3>Map one task</h3><p>Walk us through a recent enquiry or order. Who receives it, where do they record it and what tends to go wrong? Use made-up customer details.</p></li>
             <li><h3>Agree on screens and cost</h3><p>Review the customer and staff views together. Decide who can view or change each record. Separate the launch essentials from later additions before agreeing on a quote.</p></li>
             <li><h3>Build and test the exceptions</h3><p>Try the main task on a phone and a laptop. Then test the awkward cases. Can two people reserve the last slot? Can one customer see another customer’s order?</p></li>
             <li><h3>Launch with a handover</h3><p>Start with a small team, check imported records and confirm who handles support. Decide how to measure the result, such as fewer missed requests or fewer order-status calls.</p></li>
           </ol>
+        </section>
+        <section class="app-block app-split" id="quote">
+          <div><span class="eyebrow">Comparing quotes</span><h2>What is included in the price?</h2><p>For example, recording an order manually and syncing it with a warehouse may look identical on screen. Only the second needs a connection to the warehouse system.</p></div>
+          <div>
+            <h3>Ask for three separate figures</h3>
+            <ul class="quote-list">
+              <li><strong>One-time build.</strong> Which screens, access levels, data imports and tests does the quote cover?</li>
+              <li><strong>Running costs.</strong> Who pays for hosting, storage and any messages or payment transactions? Ask how the bill changes as usage grows.</li>
+              <li><strong>After launch.</strong> Which bug fixes are covered, what costs extra and who controls the code, accounts and backups?</li>
+            </ul>
+            <h3>What happens after you enquire?</h3>
+            <p>We’ll discuss one task from start to finish, check the tools you already use and agree on what can wait. Ask for the launch scope, timeline and exclusions in writing before you decide.</p>
+          </div>
         </section>
         <section class="app-block app-split" id="faq">
           <div><span class="eyebrow">Project questions</span><h2>Budget, timing and support</h2></div>
@@ -363,6 +446,47 @@
         "inLanguage": "en-IN",
         "publisher": { "@id": "https://creativecodehub.co.in/#organization" }
       }
+    </script>
+    <script>
+      (() => {
+        const panel = document.getElementById('plan')
+        const chat = document.getElementById('plan-chat')
+        const options = [["Bookings","appointments","Use a shared calendar to book, move or cancel a slot.","Let customers choose an available slot and reschedule their own booking.","Can two people book the same staff member at the same time?","Deposits or automated reminders"],["Orders","orders","Track each order from confirmation to pickup on one staff screen.","Give each customer a private link to check their order status.","Can the wrong customer open someone else’s order?","Live inventory or courier updates"],["Field jobs","service jobs","Assign each job to a technician and flag overdue visits.","Let customers see their visit window and request a change.","After reassignment, does the job leave the previous technician’s queue?","Route planning or offline use"]]
+        const advice = ["Start with new records. Decide which open requests to enter by hand.","Check a sample sheet for duplicate rows before pricing the import.","Confirm the existing system allows a connection and check its usage fees."]
+        const rows = [...panel.querySelectorAll('fieldset')]
+        const choices = rows.map(row => [...row.querySelectorAll('input')])
+        const put = (id, text) => { document.getElementById(id).textContent = text }
+        function update() {
+          const [task, access, tool] = choices.map(group => group.findIndex(input => input.checked))
+          const [label, noun, staff, customer, check, later] = options[task]
+          const goal = staff + (access ? ' ' + customer : '')
+          const test = task === 1 && !access ? 'When a staff member marks an order as collected, does it leave the pickup list?' : check
+          const who = access ? 'staff and customers' : 'staff only'
+          const current = choices[2][tool].parentElement.textContent.trim()
+          const draft = ['Hi Creative Code Hub, I need a web app to manage ' + noun + '.', 'Users: ' + who + '.', 'Current workflow: ' + current + '.', 'First version: ' + goal, 'Please quote the build and recurring fees separately, with a timeline and handover details.'].join('\n')
+          put('plan-title', label + ' · ' + who)
+          const result = [goal, test, advice[tool], later]
+          result.forEach((line, i) => put('plan-line' + i, line))
+          put('plan-message', draft)
+          chat.dataset.whatsappMessage = draft
+          const url = new URL(chat.href)
+          url.searchParams.set('text', draft)
+          chat.href = url.href
+        }
+        panel.addEventListener('change', update)
+        window.addEventListener('pageshow', update)
+        update()
+        panel.hidden = false
+        document.querySelectorAll('[data-plan]').forEach(link => {
+          link.hidden = false
+          link.addEventListener('click', () => {
+            choices[0][Number(link.dataset.plan)].checked = true
+            update()
+            document.getElementById('plan-heading').focus({preventScroll:true})
+          })
+        })
+        document.getElementById('plan-link').hidden = false
+      })()
     </script>
   </body>
 </html>
