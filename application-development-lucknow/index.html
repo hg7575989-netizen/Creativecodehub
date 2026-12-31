@@ -27,15 +27,15 @@
     <meta property="og:title" content="Web Application Development in Lucknow | Creative Code Hub" />
     <meta property="og:description" content="Build a custom web app for bookings, orders or customer support. Explore a working example, see what affects cost and ask our Lucknow team for a quote." />
     <meta property="og:url" content="https://creativecodehub.co.in/application-development-lucknow/" />
-    <meta property="og:image" content="https://creativecodehub.co.in/creative-code-hub-branding.webp" />
-    <meta property="og:image:width" content="900" />
-    <meta property="og:image:height" content="450" />
-    <meta property="og:image:alt" content="Creative Code Hub brand artwork" />
+    <meta property="og:image" content="https://creativecodehub.co.in/app-booking-system-concept.webp" />
+    <meta property="og:image:width" content="840" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Illustrative salon appointment booking web application" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Web Application Development in Lucknow | Creative Code Hub" />
     <meta name="twitter:description" content="Build a custom web app for bookings, orders or customer support. Explore a working example, see what affects cost and ask our Lucknow team for a quote." />
-    <meta name="twitter:image" content="https://creativecodehub.co.in/creative-code-hub-branding.webp" />
-    <meta name="twitter:image:alt" content="Creative Code Hub brand artwork" />
+    <meta name="twitter:image" content="https://creativecodehub.co.in/app-booking-system-concept.webp" />
+    <meta name="twitter:image:alt" content="Illustrative salon appointment booking web application" />
     <link rel="icon" type="image/webp" href="/creative-code-hub-circular-128.webp" />
     <link rel="stylesheet" href="/seo-pages.css" />
     <style>
@@ -143,6 +143,10 @@
       .quote-list strong {color:var(--text)}
       @media(max-width:940px){.plan-grid {grid-template-columns:minmax(0,1fr)}.app-nav {gap:0 18px}.plan-inputs fieldset {margin-bottom:18px}}
       @media(max-width:520px){.plan-inputs label {font-size:.86rem;padding:10px 12px}.app-nav {gap:0 14px}.app-nav a {font-size:.85rem}.scope-result h3 {font-size:1.28rem}.app-intro .app-actions {margin-top:18px}}
+      .app-cases article {min-width:0}
+      .app-cases .app-case-image {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:13px;margin:0 0 18px;background:#27252a;border:1px solid #39383d}
+      .apps .app-example-note {font-size:.88rem;color:var(--body);margin-top:-8px}
+      @media(min-width:651px) and (max-width:940px){.app-cases article {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);column-gap:22px;align-content:start}.app-cases .app-case-image {grid-column:1;grid-row:1/span 5;margin:0;align-self:start}.app-cases article>span,.app-cases article>h3,.app-cases article>p,.app-cases article>small,.app-cases article>strong,.app-cases article>a{grid-column:2}.app-cases article>small{margin-top:0}}
     </style>
     <script type="application/ld+json">
       {
@@ -320,28 +324,29 @@
         <section class="app-block" id="examples">
           <span class="eyebrow">Three examples</span>
           <h2>What could your first version do?</h2>
+          <p class="app-example-note">Illustrative application concepts, not completed client projects.</p>
           <div class="app-cases">
             <article>
-              <span>01 &nbsp;/&nbsp; Salon or training studio</span>
+              <img class="app-case-image" src="/app-booking-system-concept.webp" alt="Illustration of a salon team using a web app to manage appointment time slots" width="840" height="630" loading="lazy" decoding="async" />
+              <span>Salon or training studio</span>
               <h3>Booking systems</h3>
-              <p>Two staff members agree to the same slot over the phone.</p>
-              <p>Keep one calendar. A confirmed booking blocks the slot for everyone. A cancellation opens it again.</p>
+              <p>A shared calendar prevents double bookings: confirmed appointments block the time slot, and cancellations reopen it.</p>
               <small>Later, if needed</small><strong>Deposits and reminders</strong>
               <a href="#plan" data-plan="0" class="case-plan" hidden>Plan my booking app <span aria-hidden="true">↘</span></a>
             </article>
             <article>
-              <span>02 &nbsp;/&nbsp; Boutique or furniture shop</span>
+              <img class="app-case-image" src="/app-customer-portal-concept.webp" alt="Illustration of a shop manager viewing customer order progress on a smartphone" width="840" height="630" loading="lazy" decoding="async" />
+              <span>Boutique or furniture shop</span>
               <h3>Customer portals</h3>
-              <p>Customers call to ask whether an order is ready.</p>
-              <p>Give each customer a private order page. Staff can update the stage from “In production” to “Ready for pickup”.</p>
+              <p>Give customers a private page to check their order, while staff update progress from “In production” to “Ready for pickup”.</p>
               <small>Later, if needed</small><strong>Delivery tracking</strong>
               <a href="#plan" data-plan="1" class="case-plan" hidden>Plan my order portal <span aria-hidden="true">↘</span></a>
             </article>
             <article>
-              <span>03 &nbsp;/&nbsp; Repair or installation service</span>
+              <img class="app-case-image" src="/app-team-dashboard-concept.webp" alt="Illustration of a field technician using a tablet dashboard for job assignments and schedules" width="840" height="630" loading="lazy" decoding="async" />
+              <span>Repair or installation service</span>
               <h3>Team dashboards</h3>
-              <p>A request disappears in a group chat between shifts.</p>
-              <p>Assign each job to a technician with a due date. Show unassigned and overdue jobs first when the next shift signs in.</p>
+              <p>Assign jobs to technicians with due dates. Keep unassigned and overdue requests visible between shifts.</p>
               <small>Later, if needed</small><strong>Route planning</strong>
               <a href="#plan" data-plan="2" class="case-plan" hidden>Plan my job dashboard <span aria-hidden="true">↘</span></a>
             </article>
