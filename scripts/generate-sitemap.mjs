@@ -27,25 +27,39 @@ const pageDirs = readdirSync(rootDir)
   })
   .sort((left, right) => left.localeCompare(right))
 
+// Include locally hosted concept art only while the service page references it.
+function imageTags(dir) {
+  if (!dir) return ''
+  const html = readFileSync(resolve(rootDir, dir, 'index.html'), 'utf8')
+  const files = new Set()
+  for (const [, name] of html.matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']\/([a-z0-9_-]+-concept\.webp)["']/gi)) {
+    if (existsSync(resolve(publicDir, name))) files.add(name)
+  }
+  return [...files].map(name =>
+    '\n    <image:image><image:loc>' + baseUrl + '/' + name + '</image:loc></image:image>'
+  ).join('')
+}
+
 const urls = [
   {
     loc: `${baseUrl}/`,
     priority: '1.0',
   },
   ...pageDirs.map((dir) => ({
+    dir,
     loc: `${baseUrl}/${dir}/`,
     priority: '0.9',
   })),
 ]
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls
   .map(
     (url) => `  <url>
     <loc>${url.loc}</loc>${dates.has(url.loc) ? '\n    <lastmod>' + dates.get(url.loc) + '</lastmod>' : ''}
     <changefreq>weekly</changefreq>
-    <priority>${url.priority}</priority>
+    <priority>${url.priority}</priority>${imageTags(url.dir)}
   </url>`,
   )
   .join('\n')}
