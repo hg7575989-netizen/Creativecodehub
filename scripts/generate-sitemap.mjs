@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,6 +7,17 @@ const publicDir = resolve(rootDir, 'public')
 const baseUrl = 'https://creativecodehub.co.in'
 const ignoredDirs = new Set(['.git', 'dist', 'node_modules', 'public', 'scripts', 'src'])
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Calcutta' }).format(new Date())
+
+// Publishing unrelated assets must not change every page's lastmod. Update
+// the checked-in sitemap date with significant content changes to that URL.
+const sitemapPath = resolve(publicDir, 'sitemap.xml')
+const previous = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : ''
+const dates = new Map()
+for (const [entry] of previous.matchAll(/<url>[\s\S]*?<\/url>/g)) {
+  const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1]
+  const date = entry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1]
+  if (loc && date && date <= today) dates.set(loc, date)
+}
 
 const pageDirs = readdirSync(rootDir)
   .filter((entry) => {
@@ -32,8 +43,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${urls
   .map(
     (url) => `  <url>
-    <loc>${url.loc}</loc>
-    <lastmod>${today}</lastmod>
+    <loc>${url.loc}</loc>${dates.has(url.loc) ? '\n    <lastmod>' + dates.get(url.loc) + '</lastmod>' : ''}
     <changefreq>weekly</changefreq>
     <priority>${url.priority}</priority>
   </url>`,
@@ -43,5 +53,5 @@ ${urls
 `
 
 mkdirSync(publicDir, { recursive: true })
-writeFileSync(resolve(publicDir, 'sitemap.xml'), sitemap, 'utf8')
+writeFileSync(sitemapPath, sitemap, 'utf8')
 console.log(`Generated sitemap with ${urls.length} URLs on ${today}.`)
