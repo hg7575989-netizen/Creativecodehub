@@ -178,7 +178,7 @@ img {
 .page-shell::before {
   content: '';
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: var(--z-bg);
   pointer-events: none;
   background:
@@ -1891,4 +1891,20 @@ body {
   .hero-service-image {
     height: 190px;
   }
+}
+
+/* Keep linked answers below the sticky header. */
+.faq-panel[id], .cta-banner[id] { scroll-margin-top: 7.5rem; }
+.section-card p a { text-decoration: underline; text-underline-offset: .18em; }
+h3.faq-question::after { content: none; }
+@media screen and (max-width: 700px) {
+  .page-topbar { flex-direction: column; gap: .625rem; padding: .75rem; }
+  .top-actions { width: 100%; gap: .5rem; }
+  .top-actions .button { flex: 1 1 0; min-width: 0; padding-inline: .4rem; }
+  .button, .service-links a { white-space: normal; text-align: center; line-height: 1.35; overflow-wrap: anywhere; }
+  .hero-panel > *, .content-grid > *, .faq-grid > * { min-width: 0; }
+  main, .page-footer { overflow-wrap: anywhere; }
+  .hero-panel h1 { font-size: clamp(1.75rem, 7.8vw, 3rem); }
+  .faq-panel > h2 { font-size: var(--text-3xl); }
+  .faq-panel[id], .cta-banner[id] { scroll-margin-top: 10rem; }
 }
