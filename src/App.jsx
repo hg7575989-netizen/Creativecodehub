@@ -42,7 +42,7 @@ function SectionIntro({ eyebrow, title, copy }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeFaq, setActiveFaq] = useState(0)
-  const [sliderValue, setSliderValue] = useState(54)
+  const [sliderValue, setSliderValue] = useState(50)
   const [leadForm, setLeadForm] = useState({ name: '', business: '', whatsapp: '', email: '', service: 'Business Website Development', budget: '', details: '' })
   const [formMessage, setFormMessage] = useState('')
 
@@ -78,6 +78,11 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { revealObserver?.disconnect(); window.removeEventListener('scroll', onScroll); window.cancelAnimationFrame(scrollFrame); window.cancelAnimationFrame(revealFrame) }
   }, [])
+
+  const updateComparison = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    if (bounds.width) setSliderValue(Math.round(Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100))))
+  }
 
   const handleLeadChange = (event) => {
     const { name, value } = event.target
@@ -150,7 +155,35 @@ function App() {
 
         <section className="section section-services page-width" id="services"><SectionIntro eyebrow="What we do" title={<>Development &amp; digital marketing <span>services across India.</span></>} copy="Choose the right solution for your business: mobile application development, custom software development, website development, e-commerce, or SEO, AEO and GEO. Explore individual services for details and examples." /><div className="service-grid">{services.map((service, index) => <a className={`service-card ${index === 0 ? 'service-card-featured' : ''} ${index > 3 ? 'service-card-creative' : ''}`} href={service.href} key={service.title} data-reveal><div className="service-card-art"><img src={service.image} alt={service.imageAlt} width="380" height="252" loading="lazy" decoding="async" /></div><div className="service-card-body"><h3>{service.title}</h3><p>{service.text}</p></div><span className="service-link">Explore service <Icon name="arrowUpRight" size={16} /></span><span className="card-glow" aria-hidden="true" /></a>)}</div><div className="service-footnote" data-reveal><span className="eyebrow">Need something specific?</span><a href={whatsappUrl('Hi Creative Code Hub, I have a custom digital project in mind.')} target="_blank" rel="noreferrer">Tell us what you are building <ButtonArrow /></a></div></section>
 
-        <section className="comparison-section page-width" id="redesign"><div className="comparison-copy" data-reveal><span className="eyebrow">The redesign mindset</span><h2>Your business has evolved.<br /><span>Has your website?</span></h2><p>When your website no longer reflects the quality of your work, we help bring the first impression back in sync.</p><a className="button button-outline" href={whatsappUrl('Hi Creative Code Hub, I want to discuss redesigning my existing website.')} target="_blank" rel="noreferrer">Discuss a redesign <ButtonArrow /></a></div><div className="comparison-wrap" data-reveal><div className="comparison-label comparison-before">Before <span>dated experience</span></div><div className="comparison-label comparison-after-label">After <span>clearer direction</span></div><div className="comparison-frame"><div className="comparison-before-layer"><div className="old-site"><div className="old-site-bar"><b>YOUR BUSINESS</b><span>Home&nbsp;&nbsp; About&nbsp;&nbsp; Services&nbsp;&nbsp; Contact</span></div><div className="old-site-body"><small>WELCOME TO OUR WEBSITE</small><strong>Quality service<br />for everyone.</strong><p>Learn more about what we do and how we can help your business.</p><button type="button">Learn more</button><div className="old-site-blocks"><i /><i /><i /></div></div></div></div><div className="comparison-after-layer" style={{ clipPath: `inset(0 ${100 - sliderValue}% 0 0)` }}><div className="new-site"><div className="new-site-bar"><span className="mini-logo"><LogoMark /> CCH</span><span>Services&nbsp;&nbsp;&nbsp; Work&nbsp;&nbsp;&nbsp; Contact</span><b>Start a project ↗</b></div><div className="new-site-body"><small>CREATIVE / DIGITAL EXPERIENCE</small><strong>Make your<br /><em>next move.</em></strong><p>A sharper digital presence for businesses ready to grow.</p><span className="new-site-cta">Explore the work <ButtonArrow /></span><div className="new-site-orb" /></div></div></div><div className="comparison-divider" style={{ left: `${sliderValue}%` }}><span>↔</span></div><label className="comparison-control" htmlFor="comparison-slider"><span className="sr-only">Compare before and after website design</span><input id="comparison-slider" type="range" min="8" max="92" value={sliderValue} onChange={(event) => setSliderValue(Number(event.target.value))} /></label></div><div className="comparison-hint"><span>Drag to compare</span><span>{sliderValue}%</span></div></div></section>
+        <section className="comparison-section page-width comparison-refresh" id="redesign">
+          <div className="comparison-copy" data-reveal>
+            <span className="eyebrow">Website redesign</span>
+            <h2>Old website?<br /><span>See the difference.</span></h2>
+            <p>A clearer layout, stronger visual identity and an easier enquiry path can make your website more useful. Explore an illustrative before-and-after redesign below.</p>
+            <a className="button button-outline" href={whatsappUrl('Hi Creative Code Hub, I want to discuss redesigning my existing website.')} target="_blank" rel="noreferrer">Discuss a redesign <ButtonArrow /></a>
+          </div>
+          <div className="comparison-wrap" data-reveal>
+            <div className="compare-heading"><span className="compare-tag compare-tag-old"><span aria-hidden="true" /> BEFORE</span><strong>Drag the handle to compare <span aria-hidden="true">↔</span></strong><span className="compare-tag compare-tag-new"><span aria-hidden="true" /> AFTER</span></div>
+            <div className="compare-stage" aria-hidden="true" onPointerDown={(event) => { if (event.pointerType === 'mouse' && event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); updateComparison(event) }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) updateComparison(event) }}>
+              <div className="compare-preview compare-modern">
+                <div className="compare-browser-bar"><span className="compare-browser-dots"><i /><i /><i /></span><span>yourbusiness.example</span><span>Redesigned</span></div>
+                <div className="compare-modern-header"><b>YOUR BUSINESS<span>.</span></b><span>Services &nbsp; About</span><span className="compare-modern-nav-cta">Contact ↗</span></div>
+                <div className="compare-modern-hero"><div className="compare-modern-image"><img src="/service-branding-graphic-design.webp" alt="" width="380" height="252" loading="lazy" decoding="async" draggable="false" /></div><div className="compare-modern-copy"><small>DESIGNED AROUND YOU</small><strong>Make your<br /><em>next move.</em></strong><p>Thoughtful solutions. A clear path to getting started.</p><span className="compare-modern-cta">Get a quote ↗</span></div></div>
+                <div className="compare-modern-footer"><span>✓ Clear navigation</span><span>✓ Stronger identity</span><span>✓ Easy enquiry</span></div>
+              </div>
+              <div className="compare-preview compare-original" style={{ clipPath: `inset(0 ${100 - sliderValue}% 0 0)` }}>
+                <div className="compare-browser-bar"><span className="compare-browser-dots"><i /><i /><i /></span><span>yourbusiness.example</span><span>Old layout</span></div>
+                <div className="compare-original-header"><b>YOUR BUSINESS</b><span>Home &nbsp; About &nbsp; Services &nbsp; Contact</span></div>
+                <div className="compare-original-hero"><div className="compare-original-copy"><small>WELCOME TO OUR WEBSITE</small><strong>Welcome to<br />our website.</strong><p>We provide quality services. Browse our website for more information.</p><span className="compare-original-cta">Learn more</span></div><div className="compare-original-image"><img src="/service-branding-graphic-design.webp" alt="" width="380" height="252" loading="lazy" decoding="async" draggable="false" /></div></div>
+                <div className="compare-original-footer"><span>About us</span><span>Our services</span><span>Contact us</span></div>
+              </div>
+              <div className="compare-split-line" style={{ left: `${sliderValue}%` }} />
+              <div className="compare-drag-handle" style={{ left: `clamp(28px, ${sliderValue}%, calc(100% - 28px))` }}><span aria-hidden="true">←</span><span className="compare-grip" /><span aria-hidden="true">→</span></div>
+            </div>
+            <div className="compare-controls"><label className="compare-range-label" htmlFor="comparison-slider">Slide left or right</label><input id="comparison-slider" className="compare-range" type="range" min="0" max="100" step="1" value={sliderValue} aria-valuetext={`${sliderValue}% before, ${100 - sliderValue}% after`} onChange={(event) => setSliderValue(Number(event.target.value))} /><div className="compare-view-buttons" role="group" aria-label="Choose comparison view"><button type="button" aria-pressed={sliderValue === 100} onClick={() => setSliderValue(100)}>Before</button><button type="button" aria-pressed={sliderValue > 0 && sliderValue < 100} onClick={() => setSliderValue(50)}>Compare ↔</button><button type="button" aria-pressed={sliderValue === 0} onClick={() => setSliderValue(0)}>After</button></div></div>
+            <p className="compare-caption">Illustrative design example, not a client project.</p>
+          </div>
+        </section>
 
         <section className="section values-section page-width" id="about"><SectionIntro eyebrow="About Creative Code Hub" title={<>Built in Lucknow.<br /><span>Working across India.</span></>} copy="Harshit Gupta founded Creative Code Hub on 1 April 2025. Based in Transport Nagar, Lucknow, we develop websites, Android apps, e-commerce stores and business software, with digital marketing and search optimisation services across India." /><div className="values-layout"><div className="values-statement" data-reveal><span className="eyebrow">Our approach</span><p>Good design should make your business easier to understand, trust and contact.</p><div className="about-facts"><strong>Harshit Gupta</strong><span>Founder &amp; Owner · Established 1 April 2025</span><a href="https://www.google.com/maps/place/Creative+Code+Hub+%7C+Web+Development/data=!4m2!3m1!1s0x0:0xba147109bc295253" target="_blank" rel="noreferrer">Find us in Transport Nagar, Lucknow ↗</a></div></div><div className="values-list">{values.map((value, index) => <article className="value-row" key={value.title} data-reveal><span className="value-index">0{index + 1}</span><div><h3>{value.title}</h3><p>{value.text}</p></div><Icon name="arrowUpRight" size={18} /></article>)}</div></div></section>
 
