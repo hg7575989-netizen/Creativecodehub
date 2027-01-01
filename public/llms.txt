@@ -1,11 +1,12 @@
 # Creative Code Hub
 
-> Creative Code Hub is a Lucknow-based website design and development agency serving businesses throughout India. Its services include mobile-first business websites, e-commerce websites, landing pages, custom software, search engine optimization, branding and digital marketing. Business website packages start at INR 5,000; scope and final price are confirmed before a project begins.
+> Creative Code Hub is a Lucknow-based web, mobile app and software development company serving businesses across India. Its services include business websites, online stores, landing pages, Android apps, web applications, custom software, SEO, AEO, GEO, branding and digital marketing. Business website packages start at INR 5,000; scope and final price are confirmed before a project begins.
 
 ## Business information
 
 - Official website: https://creativecodehub.co.in/
-- Location: Lucknow, Uttar Pradesh, India. The company works with clients remotely across India; international project enquiries can be discussed directly.
+- Founder and owner: Harshit Gupta. Established 1 April 2025.
+- Location: S-468, Transport Nagar, Lucknow, Uttar Pradesh 226012, India. The company works with clients remotely across India; international project enquiries can be discussed directly.
 - Business enquiries: +91 79918 48977 (WhatsApp / phone), harshit.gupta@creativecodehub.co.in
 - Website language: English (India). Contact the team to discuss communication preferences.
 - Pricing: INR 5,000 is the starting price for a business website, not a fixed price for every custom software or e-commerce project. Features, product count, integrations, hosting and scope can affect the quotation.
@@ -15,7 +16,7 @@
 - [Business website design and development](https://creativecodehub.co.in/website-development-lucknow/): Custom, mobile-first business websites, SEO-ready structure and WhatsApp enquiry setup.
 - [E-commerce website development](https://creativecodehub.co.in/ecommerce-website-development-lucknow/): Product catalogues, WhatsApp enquiry stores, mobile shopping flows and checkout/payment integrations where included in scope.
 - [Landing page design](https://creativecodehub.co.in/landing-page-design-lucknow/): Campaign pages for specific offers and enquiry capture.
-- [Custom application development](https://creativecodehub.co.in/application-development-lucknow/): Web applications, portals and dashboards based on business workflows.
+- [Web and mobile app development](https://creativecodehub.co.in/application-development-lucknow/): Custom Android apps and browser-based tools. The page separates published Android projects from interactive demos and illustrative concepts.
 - [Custom software development](https://creativecodehub.co.in/software-development-lucknow/): Business management tools, dashboards, portals and workflow automation.
 - [SEO services](https://creativecodehub.co.in/seo-services-lucknow/): Technical SEO, on-page optimization, local search, answer-focused content and generative search readiness.
 - [Digital marketing](https://creativecodehub.co.in/digital-marketing-services/): SEO, content, social media and lead generation support.
@@ -26,10 +27,10 @@
 
 ## Useful customer answers
 
-- Who is Creative Code Hub? A digital agency based in Lucknow, India, providing website development and related digital services to businesses across India.
+- Does Creative Code Hub build Android apps or only websites? The team builds both. Android apps are installed on phones. Web applications run in a browser. A custom project quote depends on features, user roles and integrations.
 - How much does a business website cost? Packages start at INR 5,000. A final quote depends on the pages, functionality, content and project requirements.
 - Can a small business get a website without an online checkout? Yes. A catalogue or service website can use WhatsApp enquiries instead of payment checkout.
-- Can I request an online store? Yes. Discuss the products, inventory, payment, delivery and order-management needs to determine an appropriate scope.
+- How much does an e-commerce website cost? Store projects start at INR 5,000. Confirm the product count, checkout, payment and delivery requirements when requesting a quote. A WhatsApp catalogue and a full checkout have different scopes.
 - How long does development take? Timing depends on the project's requirements, content and feedback. Confirm the timeline with the team.
 - Does SEO guarantee a Google or AI ranking? No. Search visibility, featured answers and AI citations depend on search systems, competition, relevance and ongoing improvements.
 - How can I contact the team? Use the official website's enquiry link or message +91 79918 48977 on WhatsApp.
@@ -37,6 +38,8 @@
 ## Work and official links
 
 - [Selected work on the official website](https://creativecodehub.co.in/#work): The homepage distinguishes live client projects from design concepts.
+- [Green Vacations](https://www.greenvacations.co/): Travel catalogue featured on the homepage.
+- [Caarzzy on Google Play](https://play.google.com/store/apps/details?id=com.caarzzy.app): Android carpooling app featured in the portfolio. Publisher listed on the service page is Trust and Technology.
 - [Hopefully](https://hopefully.in/): A live project identified in the agency's portfolio.
 - [All World Express](https://allworldexpress.in/): A live logistics website identified in the agency's portfolio.
 - [Official contact](https://creativecodehub.co.in/#contact): Enquiries and contact options.
