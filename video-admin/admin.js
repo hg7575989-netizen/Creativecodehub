@@ -17,7 +17,56 @@ function setup(s){services=s.services;const select=$('service');select.replaceCh
 async function refresh(){catalog=await api('/api/admin/catalog');render()}
 async function showDashboard(){ $('login-panel').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;await refresh();const state=await api('/api/admin/job');if(state.busy&&state.job)await monitor(state.job.id);}
 function button(label,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.disabled=inProgress;b.addEventListener('click',fn);return b}
+function setProgress(label,percent=null,detail=''){
+  const bar=$('progress');$('progress-label').textContent=label;$('progress-detail').textContent=detail;
+  if(Number.isFinite(percent)){
+    const value=Math.min(100,Math.max(0,Math.floor(percent)));bar.value=value;
+    $('progress-percent').textContent=value+'%';
+    bar.setAttribute('aria-valuetext',value+' percent complete');
+  }else{
+    bar.removeAttribute('value');bar.removeAttribute('aria-valuetext');$('progress-percent').textContent='In progress';
+  }
+}
+const mb=b=>(b/1048576).toFixed(2)+' MB';
+function transferSummary(sent,total){
+  if(!Number.isFinite(total)||total<=0)return;
+  const received=Math.min(total,Math.max(0,sent)),pct=Math.min(100,Math.floor(received/total*100));
+  return {pct,detail:mb(received)+' of '+mb(total)+' sent · '+mb(total-received)+' remaining ('+(100-pct)+'%)'};
+}
+function markUploaded(total){
+  if(!Number.isFinite(total)||total<=0)return;
+  $('progress-transfer').hidden=false;$('progress-transfer').textContent='File sent to server: 100% · '+mb(total)+' of '+mb(total);
+}
+function uploadFile(file,encoded){
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();xhr.open('POST','/api/admin/publish',true);xhr.responseType='json';xhr.timeout=310000;
+    xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+    xhr.setRequestHeader('X-Video-Meta',encoded);
+    if(csrf)xhr.setRequestHeader('X-CSRF-Token',csrf);
+    xhr.upload.addEventListener('progress',e=>{
+      const p=transferSummary(e.loaded,file.size);
+      if(p)setProgress('Uploading original video',p.pct,p.detail);
+    });
+    xhr.upload.addEventListener('load',()=>{
+      const p=transferSummary(file.size,file.size);
+      setProgress('Original file sent — waiting for server acceptance',100,p?.detail??'');
+      markUploaded(file.size);
+    });
+    xhr.addEventListener('load',()=>{
+      const data=xhr.response;
+      if(xhr.status>=200&&xhr.status<300&&data)return resolve(data);
+      if(xhr.status===401)showLogin();
+      reject(Object.assign(new Error(data?.error||'Server returned HTTP '+xhr.status+'. Check the library before retrying.'),{temporary:xhr.status>=500}));
+    });
+    for(const type of ['error','abort','timeout'])xhr.addEventListener(type,()=>reject(Object.assign(new Error('Upload connection interrupted. Check your connection and video library before retrying.'),{temporary:true})));
+    setProgress('Uploading original video',0,transferSummary(0,file.size)?.detail??'');
+    xhr.send(file);
+  });
+}
 function lock(active){
+  if(active&&!inProgress){
+    setProgress('Preparing…');$('progress-transfer').hidden=true;$('progress-transfer').textContent='';
+  }
   inProgress=active;
   for(const el of $('publish-form').querySelectorAll('input,textarea,select,button'))el.disabled=active;
   for(const id of ['cancel-edit','retry-deploy','logout','refresh-library','test-storage'])$(id).disabled=active;
@@ -46,7 +95,7 @@ function render(){
     actions.append(button(isPending?'Retry permanent cleanup':'Delete permanently',async()=>{
       if(inProgress)return;
       if(!confirm('Permanently delete "'+v.title+'"? This removes the Cloudinary video and thumbnail, and removes its website placement and watch page after the website redeploy. This cannot be undone.'))return;
-      lock(true);$('progress-label').textContent='Deleting cloud media and updating the website…';
+      lock(true);setProgress('Deleting cloud media and updating the website…');
       try{
         const data=await json('/api/admin/delete',{id:v.id,confirm:true});catalog=data.catalog;
         if(editId===v.id)reset();
@@ -69,19 +118,38 @@ function reset(){
 }
 function edit(v){if(inProgress)return;clearSelection();editId=v.id;$('form-title').textContent='Edit video details';$('media-fields').hidden=true;$('file').required=false;$('title').value=v.title;$('description').value=v.description;$('service').value=v.service;$('confirmed').checked=false;$('cancel-edit').hidden=false;$('publish-button').textContent='Save changes & deploy';$('title').focus()}
 function handle(data){catalog=data.catalog;render();reset();const size=data.optimizedBytes?' Optimized: '+(data.optimizedBytes/1048576).toFixed(1)+' MB.':'';status(data.deploymentStarted?'Saved. Website deployment started; check the live page after it finishes.'+size:(data.warning||'Saved. Use Retry website deploy.')+size,!data.deploymentStarted)}
-const stages={receiving:'Receiving the video…',queued:'Video received. Starting processing…',checking:'Checking available storage…',optimizing:'Optimizing to lightweight MP4 and WebP. On the free server this can take several minutes.',uploading:'Uploading optimized video and thumbnail to Cloudinary…',saving:'Saving the publishing catalog…',deploying:'Starting website deployment…'};
+const stages={queued:'Video received. Starting processing…',checking:'Checking available storage…','preparing-storage':'Preparing Cloudinary storage…',saving:'Saving the publishing catalog…',deploying:'Starting website deployment…'};
+function renderJob(j){
+  if(j.stage==='receiving'){
+    const p=transferSummary(j.receivedBytes??0,j.totalBytes);
+    setProgress('Server receiving original video',p?.pct??null,p?.detail??'');
+    return;
+  }
+  markUploaded(j.totalBytes);
+  if(j.stage==='optimizing'){
+    if(j.processingPhase==='thumbnail')setProgress('Creating WebP thumbnail',null,'MP4 encoding complete. Generating the preview image.');
+    else setProgress('Optimizing video',j.processingPercent??null,Number.isFinite(j.processingPercent)?(100-j.processingPercent)+'% of video encoding remaining.':'Preparing the video encoder.');
+    return;
+  }
+  if(j.stage==='uploading'){
+    const parts=Number.isInteger(j.uploadedParts)?j.uploadedParts:0;
+    setProgress('Uploading optimized media to Cloudinary',null,parts+' of 2 media files confirmed by storage (MP4 and thumbnail).');
+    return;
+  }
+  setProgress(stages[j.stage]||'Processing…',null,j.stage==='deploying'?'Website deployment is being requested; the live site updates when its build succeeds.':'');
+}
 async function monitor(id){
   lock(true);let misses=0;
   try{
     for(;;){
       let state;
       try{state=await api('/api/admin/job');misses=0}
-      catch(err){if(!err.temporary||++misses>12)throw err;$('progress-label').textContent='Reconnecting to the server. Do not upload again yet…';await sleep(5000);continue}
+      catch(err){if(!err.temporary||++misses>12)throw err;setProgress('Reconnecting to the server',null,'Do not upload again yet…');await sleep(5000);continue}
       const j=state.job;
       if(!j||j.id!==id)throw new Error('The server restarted or the task changed. Check the library; retry only if the video is not listed.');
-      if(j.stage==='done'){handle(j.result);return}
+      if(j.stage==='done'){setProgress('Media saved',100,'The website deployment status is shown below.');handle(j.result);return}
       if(j.stage==='failed')throw new Error(j.error);
-      $('progress-label').textContent=stages[j.stage]||'Processing…';await sleep(3500);
+      renderJob(j);await sleep(2000);
     }
   }catch(e){status(e.message,true);try{await refresh()}catch{}}
   finally{lock(false)}
@@ -104,13 +172,13 @@ $('cancel-edit').addEventListener('click',reset)
 $('publish-form').addEventListener('submit',async e=>{
   e.preventDefault();if(inProgress)return;
   const meta={title:$('title').value,description:$('description').value,service:$('service').value},file=$('file').files[0];
-  lock(true);clearStatus();$('progress-label').textContent=editId?'Saving changes…':'Sending the video to the server…';
+  lock(true);clearStatus();setProgress(editId?'Saving changes…':'Preparing upload…');
   try{
     if(editId){handle(await json('/api/admin/update',{...meta,id:editId}));return}
     if(!file)throw new Error('Choose a video.');
     const encoded=btoa(Array.from(new TextEncoder().encode(JSON.stringify(meta)),n=>String.fromCharCode(n)).join(''));
     let result;
-    try{result=await api('/api/admin/publish',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Video-Meta':encoded},body:file})}
+    try{result=await uploadFile(file,encoded)}
     catch(err){
       if(!err.temporary)throw err;
       // The response might have been lost after acceptance. Check state before allowing another upload.
@@ -124,7 +192,7 @@ $('publish-form').addEventListener('submit',async e=>{
 });
 $('test-storage').addEventListener('click',async()=>{
   if(inProgress)return;
-  lock(true);$('progress-label').textContent='Testing Cloudinary with a tiny synthetic video, thumbnail and JSON record. Nothing will be published…';clearStatus();
+  lock(true);setProgress('Testing Cloudinary',null,'Testing a tiny synthetic video, thumbnail and JSON record. Nothing will be published.');clearStatus();
   try{
     const result=await json('/api/admin/test-storage',{});
     const summary=result.checks.map(x=>x.label+': '+(x.ok?'passed':x.error)).join(' · ');
@@ -133,6 +201,6 @@ $('test-storage').addEventListener('click',async()=>{
   }catch(e){status(e.message,true)}
   finally{lock(false)}
 });
-$('retry-deploy').addEventListener('click',async()=>{if(inProgress)return;lock(true);$('progress-label').textContent='Starting website deployment…';try{const response=await json('/api/admin/redeploy',{});status(response.deploymentStarted?'Deployment started.':'Deployment hook is not configured.',!response.deploymentStarted)}catch(e){status(e.message,true)}finally{lock(false)}})
+$('retry-deploy').addEventListener('click',async()=>{if(inProgress)return;lock(true);setProgress('Starting website deployment…');try{const response=await json('/api/admin/redeploy',{});status(response.deploymentStarted?'Deployment started.':'Deployment hook is not configured.',!response.deploymentStarted)}catch(e){status(e.message,true)}finally{lock(false)}})
 $('refresh-library').addEventListener('click',async()=>{try{await refresh();const state=await api('/api/admin/job');if(state.busy&&state.job)await monitor(state.job.id);else status('Video library refreshed.')}catch(e){status(e.message,true)}})
 try{const state=await api('/api/session');setup(state);if(state.authenticated){csrf=state.csrf;await showDashboard()}else showLogin()}catch(err){status(err.message,true)}

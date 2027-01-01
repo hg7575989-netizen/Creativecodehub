@@ -78,14 +78,15 @@ async function processUpload(dir,meta,length) {
     setJob('checking');
     let current=await catalog(true);
     if(current.items.length+current.pendingDeletes.length>=LIMITS.items)throw new Error('The 30-video limit includes pending cleanup. Delete a video or retry cleanup first.');
-    setJob('optimizing');
+    setJob('optimizing',{processingPhase:'encoding',processingPercent:0});
     const output=join(dir,'output.mp4'),poster=join(dir,'poster.webp');
-    const props=await transcode(join(dir,'input'),output,poster);
+    const props=await transcode(join(dir,'input'),output,poster,p=>{job={...job,processingPhase:p.phase,processingPercent:p.percent}});
     id=slug(meta.title)+'-'+randomUUID().slice(0,12);
     // Persist a cleanup record BEFORE storage writes. If the instance restarts, the owner can retry cleanup.
+    setJob('preparing-storage');
     await save({...current,pendingDeletes:[...current.pendingDeletes,{id,title:meta.title,service:meta.service}]});
-    setJob('uploading');
-    const media=await store.uploadMedia(id,output,poster);
+    setJob('uploading',{uploadedParts:0});
+    const media=await store.uploadMedia(id,output,poster,parts=>{job={...job,uploadedParts:parts}});
     const now=new Date().toISOString();
     const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now};
     setJob('saving');
@@ -115,7 +116,7 @@ async function processUpload(dir,meta,length) {
     setJob('failed',{error:safe});
   }finally{await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
 }
-function limitBytes(max){let size=0;return new Transform({transform(c,e,cb){size+=c.length;cb(size>max?Object.assign(new Error('Video exceeds 60 MB.'),{status:413}):null,c)}})}
+function limitBytes(max,onBytes=()=>{}){let size=0;return new Transform({transform(c,e,cb){size+=c.length;if(size<=max)onBytes(size);cb(size>max?Object.assign(new Error('Video exceeds 60 MB.'),{status:413}):null,c)}})}
 const server=http.createServer(async(req,res)=>{
   headers(res);
   const path=new URL(req.url,'http://local').pathname;
@@ -180,9 +181,9 @@ const server=http.createServer(async(req,res)=>{
         if(!/^(video\/(mp4|quicktime|webm|x-matroska)|application\/octet-stream)$/.test(req.headers['content-type']??''))return json(res,415,{error:'Choose MP4, MOV or WebM.'});
         let meta;try{meta=metadata(JSON.parse(Buffer.from(String(req.headers['x-video-meta']??''),'base64').toString('utf8')))}catch(e){return json(res,400,{error:e.message})}
         dir=await mkdtemp(join(tmpdir(),'cch-video-'));
-        job={id:randomUUID(),title:meta.title,stage:'receiving'};
-        await pipeline(req,limitBytes(LIMITS.inputBytes),createWriteStream(join(dir,'input'),{flags:'wx',mode:0o600}));
-        setJob('queued');
+        job={id:randomUUID(),title:meta.title,stage:'receiving',receivedBytes:0,totalBytes:length};
+        await pipeline(req,limitBytes(LIMITS.inputBytes,receivedBytes=>{job={...job,receivedBytes}}),createWriteStream(join(dir,'input'),{flags:'wx',mode:0o600}));
+        setJob('queued',{receivedBytes:length});
         json(res,202,{job});
         handedOff=true;
         // Acknowledge only after the complete file arrives, then work independently of the request.
