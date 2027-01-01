@@ -34,7 +34,7 @@ export function mediaUrl(url,id,type) {
   if(u.origin===SITE && u.pathname==='/media/videos/'+id+'.'+extension) return u.href;
   throw new Error('Media URL is outside the approved storage location.');
 }
-export function emptyCatalog(){return {version:1,items:[],pageDates:{}}}
+export function emptyCatalog(){return {version:1,items:[],pageDates:{},pendingDeletes:[]}}
 export function validateCatalog(raw) {
   if(!raw||raw.version!==1||!Array.isArray(raw.items)||raw.items.length>LIMITS.items) throw new Error('Invalid catalog.');
   const seen=new Set();
@@ -52,6 +52,13 @@ export function validateCatalog(raw) {
   });
   const pageDates={};
   for(const [key,date] of Object.entries(raw.pageDates??{})) if(own(SERVICES,key)&&typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)) pageDates[key]=date;
-  return {version:1,items,pageDates};
+  const pendingDeletes=raw.pendingDeletes??[];
+  if(!Array.isArray(pendingDeletes)||pendingDeletes.length>LIMITS.items) throw new Error('Invalid pending cleanup list.');
+  const pending=pendingDeletes.map(x=>{
+    if(!x||!/^[a-z0-9-]{12,80}$/.test(x.id)||seen.has(x.id)||!own(SERVICES,x.service))throw new Error('Invalid cleanup record.');
+    seen.add(x.id);
+    return {id:x.id,title:cleanText(x.title,8,100,'Title'),service:x.service};
+  });
+  return {version:1,items,pageDates,pendingDeletes:pending};
 }
 export function videoPath(v){return '/videos/'+v.id+'/'}

@@ -18,7 +18,7 @@ if(production&&env.PUBLIC_ORIGIN&&(!origin.startsWith('https://')||origin!==env.
 const salt=randomBytes(16), hash=env.ADMIN_PASSWORD?.length>=16?scryptSync(env.ADMIN_PASSWORD,salt,64):randomBytes(64);
 const sessions=new Map();
 const loginAttempts=[];
-let busy=false,cached,cacheTime=0;
+let busy=false,cached,cacheTime=0,job=null;
 const SESSION_MS=30*60*1000;
 const paths={'/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js'};
 const mime={'admin.html':'text/html; charset=utf-8','admin.css':'text/css; charset=utf-8','admin.js':'text/javascript; charset=utf-8'};
@@ -63,10 +63,58 @@ async function catalog(fresh=false){
 function setCache(c){cached=c;cacheTime=Date.now()}
 const date=()=>new Date().toISOString().slice(0,10);
 const slug=t=>t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45).replace(/-$/,'')||'video';
-const safeResponse=async data=>{
-  const saved=await store.saveCatalog(data);setCache(saved);
+async function save(data) {
+  const saved=await store.saveCatalog(data);setCache(saved);return saved;
+}
+const deployResponse=async saved=>{
+
   try{const deploy=await triggerDeploy();return {catalog:saved,deploymentStarted:deploy}}catch{return {catalog:saved,deploymentStarted:false,warning:'Catalog saved, but the website deploy did not start. Use Retry deployment.'}}
 };
+const safeResponse=async data=>deployResponse(await save(data));
+function setJob(stage,detail={}) {job={...job,stage,...detail};console.log('Video job',stage);}
+async function processUpload(dir,meta,length) {
+  let id;
+  try{
+    setJob('checking');
+    let current=await catalog(true);
+    if(current.items.length+current.pendingDeletes.length>=LIMITS.items)throw new Error('The 30-video limit includes pending cleanup. Delete a video or retry cleanup first.');
+    setJob('optimizing');
+    const output=join(dir,'output.mp4'),poster=join(dir,'poster.webp');
+    const props=await transcode(join(dir,'input'),output,poster);
+    id=slug(meta.title)+'-'+randomUUID().slice(0,12);
+    // Persist a cleanup record BEFORE storage writes. If the instance restarts, the owner can retry cleanup.
+    await save({...current,pendingDeletes:[...current.pendingDeletes,{id,title:meta.title,service:meta.service}]});
+    setJob('uploading');
+    const media=await store.uploadMedia(id,output,poster);
+    const now=new Date().toISOString();
+    const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now};
+    setJob('saving');
+    const next=await save({...current,items:[item,...current.items],pageDates:{...current.pageDates,[meta.service]:date()}});
+    setJob('deploying');
+    const result=await deployResponse(next);
+    setJob('done',{result:{...result,videoPath:videoPath(item),originalBytes:length,optimizedBytes:props.bytes}});
+  }catch(err){
+    const failedStage=job.stage;
+    console.warn('Video job failed at',failedStage,err.name);
+    if(id){
+      try{
+        // A storage write might have succeeded although its response failed; never destroy a published item.
+        const current=await catalog(true);
+        if(current.items.some(x=>x.id===id)){
+          const result=await deployResponse(current);
+          setJob('done',{result});return;
+        }
+        if(current.pendingDeletes.some(x=>x.id===id)){
+          await store.deleteMedia(id);
+          await save({...current,pendingDeletes:current.pendingDeletes.filter(x=>x.id!==id)});
+        }
+      }catch{console.warn('Video cleanup pending; retry from the library.')}
+    }
+    const safe=failedStage==='optimizing'||failedStage==='checking'&&/30-video limit/.test(err.message)?err.message:
+      'Video failed during '+failedStage+'. Check the library for pending cleanup before retrying.';
+    setJob('failed',{error:safe});
+  }finally{await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
+}
 function limitBytes(max){let size=0;return new Transform({transform(c,e,cb){size+=c.length;cb(size>max?Object.assign(new Error('Video exceeds 60 MB.'),{status:413}):null,c)}})}
 const server=http.createServer(async(req,res)=>{
   headers(res);
@@ -79,7 +127,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&path==='/api/build/catalog'){
       const expected='Bearer '+(env.BUILD_TOKEN??'');const supplied=String(req.headers.authorization??'');
       if(!env.BUILD_TOKEN||Buffer.byteLength(supplied)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(supplied),Buffer.from(expected)))return json(res,401,{error:'Unauthorized.'});
-      return json(res,200,await catalog(false));
+      const {items,pageDates,version}=await catalog(false);return json(res,200,{items,pageDates,version});
     }
     if(path==='/api/session'&&req.method==='GET'){
       const s=session(req);return json(res,200,{authenticated:!!s,configured,csrf:s?.csrf,services:SERVICES,limits:LIMITS});
@@ -104,30 +152,27 @@ const server=http.createServer(async(req,res)=>{
     const s=auth(req,res,req.method!=='GET');if(!s)return;
     if(path==='/api/admin/logout'&&req.method==='POST'){sessions.delete(s.id);cookie(res,'',0);return json(res,200,{ok:true})}
     if(path==='/api/admin/catalog'&&req.method==='GET')return json(res,200,await catalog(true));
+    if(path==='/api/admin/job'&&req.method==='GET')return json(res,200,{job,busy});
+    if(path==='/api/admin/redeploy'&&req.method==='POST'&&busy)return json(res,409,{error:'Wait for the active video task to finish.'});
     if(path==='/api/admin/redeploy'&&req.method==='POST'){const started=await triggerDeploy();return json(res,200,{deploymentStarted:started})}
     if(busy)return json(res,409,{error:'Another publishing task is running. Wait and retry.'});
     if(path==='/api/admin/publish'&&req.method==='POST'){
-      busy=true;
-      let dir;
+      busy=true;let dir,handedOff=false;
       try{
         const length=Number(req.headers['content-length']);
         if(!Number.isSafeInteger(length)||length<100||length>LIMITS.inputBytes)return json(res,413,{error:'Video must be 60 MB or smaller.'});
         if(!/^(video\/(mp4|quicktime|webm|x-matroska)|application\/octet-stream)$/.test(req.headers['content-type']??''))return json(res,415,{error:'Choose MP4, MOV or WebM.'});
         let meta;try{meta=metadata(JSON.parse(Buffer.from(String(req.headers['x-video-meta']??''),'base64').toString('utf8')))}catch(e){return json(res,400,{error:e.message})}
-        const current=await catalog(true);
-        if(current.items.length>=LIMITS.items)return json(res,409,{error:'The free-tier catalog limit is 30 published videos.'});
         dir=await mkdtemp(join(tmpdir(),'cch-video-'));
-        const input=join(dir,'input'),output=join(dir,'output.mp4'),poster=join(dir,'poster.webp');
-        // The original never becomes a public URL and is removed even on failure.
-        await pipeline(req,limitBytes(LIMITS.inputBytes),createWriteStream(input,{flags:'wx',mode:0o600}));
-        const props=await transcode(input,output,poster);
-        const id=slug(meta.title)+'-'+randomUUID().slice(0,12);
-        const media=await store.uploadMedia(id,output,poster);
-        const now=new Date().toISOString();
-        const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now};
-        const next=validateCatalog({version:1,items:[item,...current.items],pageDates:{...current.pageDates,[meta.service]:date()}});
-        return json(res,201,{...(await safeResponse(next)),videoPath:videoPath(item),originalBytes:length,optimizedBytes:props.bytes});
-      }finally{if(dir)await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
+        job={id:randomUUID(),title:meta.title,stage:'receiving'};
+        await pipeline(req,limitBytes(LIMITS.inputBytes),createWriteStream(join(dir,'input'),{flags:'wx',mode:0o600}));
+        setJob('queued');
+        json(res,202,{job});
+        handedOff=true;
+        // Acknowledge only after the complete file arrives, then work independently of the request.
+        setImmediate(()=>processUpload(dir,meta,length));
+      }finally{if(!handedOff){if(dir)await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;if(job?.stage==='receiving')setJob('failed',{error:'Upload interrupted. Choose the file again.'});}}
+      return;
     }
     if(path==='/api/admin/update'&&req.method==='POST'){
       busy=true;try{
@@ -135,22 +180,35 @@ const server=http.createServer(async(req,res)=>{
         const current=await catalog(true),existing=current.items.find(x=>x.id===input.id);
         if(!existing)return json(res,404,{error:'Video not found.'});
         const item={...existing,...meta,updatedAt:new Date().toISOString()};
-        return json(res,200,await safeResponse({version:1,items:current.items.map(x=>x.id===item.id?item:x),pageDates:{...current.pageDates,[existing.service]:date(),[meta.service]:date()}}));
+        return json(res,200,await safeResponse({...current,items:current.items.map(x=>x.id===item.id?item:x),pageDates:{...current.pageDates,[existing.service]:date(),[meta.service]:date()}}));
       }finally{busy=false}
     }
-    if(path==='/api/admin/unpublish'&&req.method==='POST'){
+    if(path==='/api/admin/delete'&&req.method==='POST'){
       busy=true;try{
-        const input=await bodyJson(req),current=await catalog(true),existing=current.items.find(x=>x.id===input.id);
-        if(!existing)return json(res,404,{error:'Video not found.'});
-        return json(res,200,await safeResponse({version:1,items:current.items.filter(x=>x.id!==input.id),pageDates:{...current.pageDates,[existing.service]:date()}}));
+        const input=await bodyJson(req),current=await catalog(true);
+        const existing=current.items.find(x=>x.id===input.id),pending=current.pendingDeletes.find(x=>x.id===input.id);
+        if(!existing&&!pending)return json(res,404,{error:'Video not found.'});
+        if(input.confirm!==true)return json(res,400,{error:'Permanent deletion requires confirmation.'});
+        const record=existing?{id:existing.id,title:existing.title,service:existing.service}:pending;
+        // Remove from the build catalog first, but retain retry information until both assets are confirmed deleted.
+        let next=existing?await save({...current,items:current.items.filter(x=>x.id!==input.id),pendingDeletes:[...current.pendingDeletes,record],pageDates:{...current.pageDates,[record.service]:date()}}):current;
+        let deleted=false;
+        try{
+          await store.deleteMedia(record.id);
+          next=await save({...next,pendingDeletes:next.pendingDeletes.filter(x=>x.id!==record.id)});
+          deleted=true;
+        }catch{console.warn('Video deletion incomplete; retry cleanup.');}
+        const result=await deployResponse(next);
+        return json(res,200,{...result,deleted,warning:!deleted?'Removed from the publishing catalog; cloud cleanup is incomplete. Retry cleanup.':result.warning});
       }finally{busy=false}
     }
     return json(res,404,{error:'Not found.'});
   }catch(err){
+    console.warn('Video admin request failed',req.method,path.startsWith('/api/admin/')?'admin':path==='/api/build/catalog'?'build':'other',err.name,err.status??500);
     // Never return credentials, stack traces, filesystem paths, or provider payloads.
     if(!res.headersSent&&!res.destroyed)json(res,err.status??500,{error:[400,403,413,415,503].includes(err.status)?err.message:'Processing or publishing failed. Review configuration, storage quota or video format, then retry.'});
     if(!res.destroyed&&res.headersSent&&!res.writableEnded)res.end();
   }
 });
-server.requestTimeout=180000;server.headersTimeout=15000;server.keepAliveTimeout=5000;
+server.requestTimeout=300000;server.headersTimeout=15000;server.keepAliveTimeout=5000;
 server.listen(Number(env.PORT||10000),'0.0.0.0',()=>console.log('Video admin started; configured:',configured));
