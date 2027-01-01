@@ -194,12 +194,23 @@ function App() {
         <section className="page-width" id="reviews" aria-labelledby="reviews-title" style={{position:'relative', zIndex:1, paddingBlock:'clamp(2rem, 5vw, 4rem)', scrollMarginTop:'100px'}}>
           <span className="eyebrow">Selected Google reviews</span>
           <h2 id="reviews-title" style={{fontSize:'clamp(2.15rem, 5vw, 4.25rem)', lineHeight:1.12, letterSpacing:'-.05em', margin:'14px 0 30px'}}>What people <span style={{color:'#ffb078'}}>say.</span></h2>
-          <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap:'18px'}}>
+          <div className="review-cards">
             {[
-              {"author":"Shivesh Mishra","excerpt":"Clean layout, zero confusion during revisions, and they actually listened to my notes. Worth reaching out to if you want something straightforward.","url":"https://maps.app.goo.gl/jzkRT5dozz6CpXkXA","label":"Read full review"},
-              {"author":"SinTon","excerpt":"If you are looking for reliable custom website design and SEO services, go with Creative Code Hub. Great communication, affordable pricing, and very supportive team.","url":"https://www.google.com/maps/place/Creative+Code+Hub+%7C+Web+Development/@26.7764323,80.8961371,17z/data=!4m8!3m7!1s0x399bf94724c53613:0xba147109bc295253!8m2!3d26.7764323!4d80.8961371!9m1!1b1!16s%2Fg%2F11zkz8d1xm","label":"Browse Google reviews"},
-            ].map(({author, excerpt, url, label}) => (
-              <figure key={author} style={{display:'flex', flexDirection:'column', margin:0, padding:'clamp(22px, 3vw, 36px)', background:'#1e2028', border:'1px solid #ffffff1f', borderRadius:'24px'}}>
+              {"author":"Shivesh Mishra","excerpt":"Clean layout, zero confusion during revisions, and they actually listened to my notes. Worth reaching out to if you want something straightforward.","url":"https://maps.app.goo.gl/jzkRT5dozz6CpXkXA","label":"Read full review","rating":5},
+              {"author":"SinTon","excerpt":"If you are looking for reliable custom website design and SEO services, go with Creative Code Hub. Great communication, affordable pricing, and very supportive team.","url":"https://www.google.com/maps/place/Creative+Code+Hub+%7C+Web+Development/@26.7764323,80.8961371,17z/data=!4m8!3m7!1s0x399bf94724c53613:0xba147109bc295253!8m2!3d26.7764323!4d80.8961371!9m1!1b1!16s%2Fg%2F11zkz8d1xm","label":"Browse Google reviews","rating":5},
+              {"author":"All World Express","excerpt":"they give me a wonder full business software with a classy look this help me a lot to grow my business.","url":"https://maps.app.goo.gl/hbP2kAw1P4xhszBg8","label":"Read full review","rating":5},
+            ].map(({author, excerpt, url, label, rating}) => (
+              <figure key={author} className="review-card">
+                <div className="review-stars" role="img" aria-label={rating + ' out of 5 stars'}>
+                  {Array.from({length: rating}, (_, index) => (
+                    <span key={index} className="review-star" aria-hidden="true" style={{'--star-order': index}}>
+                      <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                        <path d="M12 2 15 8.6 22.3 9.4 16.9 14.4 18.4 21.5 12 17.9 5.6 21.5 7.1 14.4 1.7 9.4 9 8.6Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.2" />
+                        <path d="M12 2 15 8.6 22.3 9.4 12 12 1.7 9.4 9 8.6Z" fill="#ffe599" />
+                      </svg>
+                    </span>
+                  ))}
+                </div>
                 <blockquote cite={url} style={{margin:'0 0 24px', fontSize:'clamp(1.08rem, 1.6vw, 1.36rem)', lineHeight:1.55, color:'#fffaf6'}}>“{excerpt}”</blockquote>
                 <figcaption style={{marginTop:'auto', borderTop:'1px solid #ffffff1f', paddingTop:'16px'}}>
                   <strong style={{display:'block'}}>{author}</strong>
