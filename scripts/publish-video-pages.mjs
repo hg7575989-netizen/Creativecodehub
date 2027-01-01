@@ -62,8 +62,19 @@ async function main(){
   if(u.protocol!=='https:'||!/^[-a-z0-9]+\.onrender\.com$/.test(u.hostname)||u.port||u.username||u.password||u.pathname!=='/api/build/catalog'||u.search||u.hash)throw new Error('Invalid CCH_VIDEO_MANIFEST_URL.');
   const token=process.env.CCH_VIDEO_BUILD_TOKEN;
   if(!token||token.length<32)throw new Error('Static build catalog credential missing.');
-  const response=await fetch(u,{signal:AbortSignal.timeout(180000),redirect:'error',headers:{Accept:'application/json',Authorization:'Bearer '+token}});
-  if(!response.ok)throw new Error('Video catalog unavailable; preserve previous production deployment.');
+  // Only retry temporary gateway errors. Keep the same endpoint and total deadline.
+  const signal=AbortSignal.timeout(180000);
+  const delays=[10000,20000,30000];
+  let response;
+  for(let attempt=0;attempt<=delays.length;attempt++){
+    response=await fetch(u,{signal,redirect:'error',headers:{Accept:'application/json',Authorization:'Bearer '+token}});
+    if(![502,503,504].includes(response.status)||attempt===delays.length)break;
+    await response.body?.cancel();
+    const delay=delays[attempt];
+    console.warn('Video catalog HTTP '+response.status+'. Retrying in '+delay/1000+'s.');
+    await new Promise(resolveDelay=>setTimeout(resolveDelay,delay));
+  }
+  if(!response.ok)throw new Error('Video catalog unavailable (HTTP '+response.status+'). Preserving the previous production deployment.');
   const text=await response.text();if(text.length>256000)throw new Error('Video catalog exceeds limits.');
   await injectVideos(JSON.parse(text));
 }
