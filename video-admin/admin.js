@@ -20,7 +20,7 @@ function button(label,fn,cls=''){const b=document.createElement('button');b.type
 function lock(active){
   inProgress=active;
   for(const el of $('publish-form').querySelectorAll('input,textarea,select,button'))el.disabled=active;
-  for(const id of ['cancel-edit','retry-deploy','logout','refresh-library'])$(id).disabled=active;
+  for(const id of ['cancel-edit','retry-deploy','logout','refresh-library','test-storage'])$(id).disabled=active;
   $('progress-wrap').hidden=!active;
   render();
 }
@@ -120,6 +120,17 @@ $('publish-form').addEventListener('submit',async e=>{
     }
     await monitor(result.job.id);
   }catch(err){status(err.message,true);try{await refresh()}catch{}}
+  finally{lock(false)}
+});
+$('test-storage').addEventListener('click',async()=>{
+  if(inProgress)return;
+  lock(true);$('progress-label').textContent='Testing Cloudinary with a tiny synthetic video, thumbnail and JSON record. Nothing will be published…';clearStatus();
+  try{
+    const result=await json('/api/admin/test-storage',{});
+    const summary=result.checks.map(x=>x.label+': '+(x.ok?'passed':x.error)).join(' · ');
+    const cleanup=result.cleanup.every(x=>x.ok)?'All test assets removed.':'Some diagnostic assets could not be removed. Diagnostic ID: '+result.diagnosticId;
+    status((result.ok?'Storage ready. ':'Storage test incomplete. ')+summary+'. '+cleanup,!result.ok);
+  }catch(e){status(e.message,true)}
   finally{lock(false)}
 });
 $('retry-deploy').addEventListener('click',async()=>{if(inProgress)return;lock(true);$('progress-label').textContent='Starting website deployment…';try{const response=await json('/api/admin/redeploy',{});status(response.deploymentStarted?'Deployment started.':'Deployment hook is not configured.',!response.deploymentStarted)}catch(e){status(e.message,true)}finally{lock(false)}})

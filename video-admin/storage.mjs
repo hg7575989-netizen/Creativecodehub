@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { openAsBlob } from 'node:fs';
 import { emptyCatalog, validateCatalog, mediaUrl } from './catalog.mjs';
 
@@ -9,15 +9,21 @@ export function cloudStorage(env=process.env) {
   const base='https://api.cloudinary.com/v1_1/'+name;
   const cdn='https://res.cloudinary.com/'+name+'/';
   const credentials='Basic '+Buffer.from(key+':'+secret).toString('base64');
-  async function callUpload(type,action,params,file) {
+  async function callUpload(type,action,params,file,timeout=90000) {
     const data={...params,timestamp:String(Math.floor(Date.now()/1000))};
     const signature=createHash('sha256').update(Object.keys(data).sort().map(k=>k+'='+data[k]).join('&')+secret).digest('hex');
     const form=new FormData();
     for(const [k,v] of Object.entries(data)) form.append(k,v);
     form.append('api_key',key); form.append('signature',signature);
     if(file) form.append('file',file.blob,file.name);
-    const response=await fetch(base+'/'+type+'/'+action,{method:'POST',body:form,signal:AbortSignal.timeout(90000),redirect:'error'});
-    if(!response.ok) throw new Error('Media storage rejected the request ('+response.status+'). Check quota or configuration.');
+    const response=await fetch(base+'/'+type+'/'+action,{method:'POST',body:form,signal:AbortSignal.timeout(timeout),redirect:'error'});
+    if(!response.ok) {
+      const hint=response.status===403?'Check the dedicated API key permissions.':response.status===401?'Check storage credentials.':response.status===420||response.status===429?'Check storage quota and request limits.':'Check configuration and storage limits.';
+      const err=new Error('Cloudinary '+type+' '+action+' returned HTTP '+response.status+'. '+hint);
+      err.storageStatus=response.status;err.storageType=type;err.storageAction=action;
+      console.warn('Cloudinary request rejected',type,action,response.status);
+      throw err;
+    }
     return response.json();
   }
   async function getCatalog() {
@@ -56,7 +62,43 @@ export function cloudStorage(env=process.env) {
     }));
     if(results.some(x=>x.status==='rejected'))throw new Error('One or more media files could not be deleted. Retry cleanup.');
   }
-  return {getCatalog,saveCatalog,uploadMedia,deleteMedia};
+  // A small synthetic diagnostic uses its own random IDs. It never modifies the real catalog
+  // or publishes a website page. Always attempt removal of all diagnostic assets.
+  async function testStorage(videoPath,posterPath) {
+    const id='diagnostic-'+randomUUID(), rawId=PREFIX+id+'.json', mediaId=PREFIX+id;
+    const rawBody=JSON.stringify({diagnostic:true,id});
+    const common={overwrite:'false',type:'upload'};
+    const uploadTasks=[
+      ['catalog JSON',async()=>{
+        const data=await callUpload('raw','upload',{public_id:rawId,overwrite:'true',invalidate:'true',type:'upload'},{blob:new Blob([rawBody],{type:'application/json'}),name:'diagnostic.json'},15000);
+        const u=new URL(data.secure_url);
+        if(u.origin!=='https://res.cloudinary.com'||!u.pathname.startsWith('/'+name+'/raw/upload/')||!u.pathname.endsWith('/'+rawId))throw new Error('Diagnostic catalog URL did not match.');
+        const res=await fetch(u,{signal:AbortSignal.timeout(15000),redirect:'error'});
+        if(!res.ok)throw new Error('Diagnostic catalog delivery returned HTTP '+res.status+'.');
+        if(await res.text()!==rawBody)throw new Error('Diagnostic catalog contents did not match.');
+      }],
+      ['video MP4',async()=>{
+        const data=await callUpload('video','upload',{...common,public_id:mediaId},{blob:await openAsBlob(videoPath,{type:'video/mp4'}),name:'diagnostic.mp4'},15000);
+        mediaUrl(data.secure_url,id,'video');
+      }],
+      ['thumbnail WebP',async()=>{
+        const data=await callUpload('image','upload',{...common,public_id:mediaId},{blob:await openAsBlob(posterPath,{type:'image/webp'}),name:'diagnostic.webp'},15000);
+        mediaUrl(data.secure_url,id,'image');
+      }]
+    ];
+    const checks=await Promise.all(uploadTasks.map(async ([label,fn])=>{
+      try{await fn();return {label,ok:true}}catch(e){return {label,ok:false,error:e.storageStatus?e.message:label+' validation failed. Check delivery or retry.'}}
+    }));
+    // Only random IDs created by this invocation are eligible for cleanup.
+    const cleanup=await Promise.all([['raw',rawId],['video',mediaId],['image',mediaId]].map(async ([type,public_id])=>{
+      try {
+        const r=await callUpload(type,'destroy',{public_id,type:'upload',invalidate:'true'},undefined,15000);
+        return {type,ok:['ok','not found'].includes(r.result)};
+      }catch(e){return {type,ok:false,error:e.storageStatus?e.message:'Cleanup request failed.'}}
+    }));
+    return {ok:checks.every(x=>x.ok)&&cleanup.every(x=>x.ok),checks,cleanup,diagnosticId:id};
+  }
+  return {getCatalog,saveCatalog,uploadMedia,deleteMedia,testStorage};
 }
 
 export async function triggerDeploy(env=process.env) {

@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {SERVICES,SITE,LIMITS,metadata,validateCatalog,videoPath} from './catalog.mjs';
-import {transcode} from './transcode.mjs';
+import {transcode,run} from './transcode.mjs';
 import {cloudStorage,triggerDeploy} from './storage.mjs';
 const env=process.env;
 const store=cloudStorage(env);
@@ -18,7 +18,7 @@ if(production&&env.PUBLIC_ORIGIN&&(!origin.startsWith('https://')||origin!==env.
 const salt=randomBytes(16), hash=env.ADMIN_PASSWORD?.length>=16?scryptSync(env.ADMIN_PASSWORD,salt,64):randomBytes(64);
 const sessions=new Map();
 const loginAttempts=[];
-let busy=false,cached,cacheTime=0,job=null;
+let busy=false,cached,cacheTime=0,job=null,lastStorageTest=0;
 const SESSION_MS=30*60*1000;
 const paths={'/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js'};
 const mime={'admin.html':'text/html; charset=utf-8','admin.css':'text/css; charset=utf-8','admin.js':'text/javascript; charset=utf-8'};
@@ -95,7 +95,7 @@ async function processUpload(dir,meta,length) {
     setJob('done',{result:{...result,videoPath:videoPath(item),originalBytes:length,optimizedBytes:props.bytes}});
   }catch(err){
     const failedStage=job.stage;
-    console.warn('Video job failed at',failedStage,err.name);
+    console.warn('Video job failed at',failedStage,err.name,err.storageType??'',err.storageAction??'',err.storageStatus??'');
     if(id){
       try{
         // A storage write might have succeeded although its response failed; never destroy a published item.
@@ -110,7 +110,7 @@ async function processUpload(dir,meta,length) {
         }
       }catch{console.warn('Video cleanup pending; retry from the library.')}
     }
-    const safe=failedStage==='optimizing'||failedStage==='checking'&&/30-video limit/.test(err.message)?err.message:
+    const safe=err.storageStatus?err.message:failedStage==='optimizing'||failedStage==='checking'&&/30-video limit/.test(err.message)?err.message:
       'Video failed during '+failedStage+'. Check the library for pending cleanup before retrying.';
     setJob('failed',{error:safe});
   }finally{await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
@@ -156,6 +156,22 @@ const server=http.createServer(async(req,res)=>{
     if(path==='/api/admin/redeploy'&&req.method==='POST'&&busy)return json(res,409,{error:'Wait for the active video task to finish.'});
     if(path==='/api/admin/redeploy'&&req.method==='POST'){const started=await triggerDeploy();return json(res,200,{deploymentStarted:started})}
     if(busy)return json(res,409,{error:'Another publishing task is running. Wait and retry.'});
+    if(path==='/api/admin/test-storage'&&req.method==='POST'){
+      await bodyJson(req,256);
+      if(!store)return json(res,503,{error:'Storage is not configured.'});
+      if(Date.now()-lastStorageTest<60000)return json(res,429,{error:'Wait one minute before testing storage again.'});
+      lastStorageTest=Date.now();busy=true;
+      let dir;
+      try{
+        dir=await mkdtemp(join(tmpdir(),'cch-diagnostic-'));
+        const input=join(dir,'input.mp4'),output=join(dir,'output.mp4'),poster=join(dir,'poster.webp');
+        await run('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-f','lavfi','-i','color=c=gray:s=160x90:r=24','-t','1','-c:v','libx264','-threads','1','-pix_fmt','yuv420p','-y',input],{timeout:15000});
+        await transcode(input,output,poster);
+        const result=await store.testStorage(output,poster);
+        console.log('Storage diagnostic',result.ok?'passed':'failed',result.checks.map(x=>x.label+':'+x.ok).join(', '),result.cleanup.map(x=>x.type+':'+x.ok).join(', '));
+        return json(res,200,result);
+      }finally{if(dir)await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
+    }
     if(path==='/api/admin/publish'&&req.method==='POST'){
       busy=true;let dir,handedOff=false;
       try{
@@ -206,7 +222,7 @@ const server=http.createServer(async(req,res)=>{
   }catch(err){
     console.warn('Video admin request failed',req.method,path.startsWith('/api/admin/')?'admin':path==='/api/build/catalog'?'build':'other',err.name,err.status??500);
     // Never return credentials, stack traces, filesystem paths, or provider payloads.
-    if(!res.headersSent&&!res.destroyed)json(res,err.status??500,{error:[400,403,413,415,503].includes(err.status)?err.message:'Processing or publishing failed. Review configuration, storage quota or video format, then retry.'});
+    if(!res.headersSent&&!res.destroyed)json(res,err.status??500,{error:err.storageStatus?err.message:[400,403,413,415,503].includes(err.status)?err.message:'Processing or publishing failed. Review configuration, storage quota or video format, then retry.'});
     if(!res.destroyed&&res.headersSent&&!res.writableEnded)res.end();
   }
 });
