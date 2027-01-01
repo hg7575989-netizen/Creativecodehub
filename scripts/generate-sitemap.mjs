@@ -45,6 +45,10 @@ const urls = [
     loc: `${baseUrl}/`,
     priority: '1.0',
   },
+  // Vite copies the privacy page from public instead of the service directories.
+  ...(existsSync(resolve(publicDir, 'privacy-policy/index.html')) && !pageDirs.includes('privacy-policy')
+    ? [{ loc: baseUrl + '/privacy-policy/', priority: '0.3' }]
+    : []),
   ...pageDirs.map((dir) => ({
     dir,
     loc: `${baseUrl}/${dir}/`,
