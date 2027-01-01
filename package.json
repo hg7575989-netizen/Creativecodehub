@@ -7,7 +7,7 @@
     "dev": "vite",
     "prebuild": "npm run sync-whatsapp-config && npm run sitemap",
     "build": "vite build",
-    "postbuild": "tsx scripts/prerender-home.mjs",
+    "postbuild": "node --import tsx scripts/prerender-home.mjs && node scripts/publish-video-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "sitemap": "node scripts/generate-sitemap.mjs",
