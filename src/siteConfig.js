@@ -8,7 +8,7 @@ export const brand = {
   phoneNumbers: [
     { label: 'Primary WhatsApp', value: `+${whatsappConfig.number}`, display: '+91 79918 48977', type: 'whatsapp' },
     { label: 'Call line 2', value: '+917355639544', display: '+91 73556 39544', type: 'call' },
-    { label: 'Call line 3', value: '+917991848977', display: '+91 79918 48977', type: 'call' },
+    { label: 'Call line 3', value: '+916393956624', display: '+91 63939 56624', type: 'call' },
   ],
   email: 'graphicdesigner.harshit@gmail.com',
   whatsappNumber: whatsappConfig.number,
@@ -26,7 +26,7 @@ export const navLinks = [
   { label: 'Home', href: '#home' },
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#work' },
-  { label: 'Process', href: '#process' },
+  { label: 'Products', href: '#pricing' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ]
@@ -34,7 +34,7 @@ export const navLinks = [
 export const services = [
   { title: 'Application Development', text: 'Useful web and mobile applications built around your users, workflows and the next stage of your business.', icon: 'code', href: '/application-development-lucknow/' },
   { title: 'Software Development', text: 'Custom software development for Indian businesses, including dashboards, client portals and tools that simplify everyday operations.', icon: 'layers', href: '/software-development-lucknow/' },
-  { title: 'SEO, AEO & GEO', text: 'SEO services for businesses across India, including technical SEO, on-page improvements, useful content and local search when relevant.', icon: 'compass', href: '/seo-services-lucknow/' },
+  { title: 'SEO, AEO & GEO', text: 'Search engine optimisation (SEO), answer engine optimisation (AEO) and generative engine optimisation (GEO), with technical fixes, helpful content and local search when relevant.', icon: 'compass', href: '/seo-services-lucknow/' },
   { title: 'Business Website Development', text: 'Affordable custom website design and development for small businesses across India, with mobile-first layouts and WhatsApp enquiries.', icon: 'browser', href: '/website-development-lucknow/' },
   { title: 'Landing Page Development', text: 'Focused pages for campaigns, services and offers—with a clear path from first click to enquiry.', icon: 'layers', href: '/landing-page-design-lucknow/' },
   { title: 'E-commerce Website Development', text: 'E-commerce website development for Indian retailers and product brands, from WhatsApp catalogues to full online stores and checkout.', icon: 'cart', href: '/ecommerce-website-development-lucknow/' },
@@ -48,9 +48,8 @@ export const services = [
 ]
 
 export const projects = [
-  { name: 'Hopefully', category: 'Lead generation website', year: 'Live', description: 'Built the landing structure, trust sections and enquiry path so visitors can understand the offer and take the next step.', image: '/hopefully-mobile.jpg', width: 720, height: 358, alt: 'Hopefully website project created by Creative Code Hub', href: 'https://hopefully.in/' },
-  { name: 'All World Express', category: 'Logistics system website', year: 'Live', description: 'Built a clear logistics website that turns a complex service into an easier, more dependable customer journey.', image: '/allworldexpress-mobile.jpg', width: 720, height: 358, alt: 'All World Express website project created by Creative Code Hub', href: 'https://allworldexpress.in/' },
-  { name: 'Atelier / Restaurant', category: 'Demo concept', year: 'Concept', description: 'An original visual direction showing how a hospitality brand could turn atmosphere into a digital first impression.', demo: true, href: '#contact' },
+  { name: 'Green Vacations', category: 'Live travel web platform', year: 'Live', description: 'A searchable travel catalogue with destination, duration and budget filters, helping travellers explore trips and send enquiries.', image: '/green-vacations-catalogue.jpg', width: 1348, height: 926, alt: 'Green Vacations live travel catalogue showing trip filters and tour packages', href: 'https://www.greenvacations.co/' },
+  { name: 'Caarzzy', category: 'Live Android application', year: 'Google Play', description: 'A mobile ride experience with ride history and route information. Explore the actual Android application on Google Play.', image: 'https://play-lh.googleusercontent.com/SHMAdmYBhVoAz4rEYmHRs0aB6bDpaYCALcK5b_pPZw5kr5A0NWzGP0RfUeGiknTyIIry2PZ-SbPfGJPMo4w7=w526-h296-rw', width: 165, height: 296, alt: 'Caarzzy Android app route screen', secondaryImage: 'https://play-lh.googleusercontent.com/Z-lFSVdp7_yhcDw7NpiQs7UhYiCdcdbemm4zyrpKrP5CCgrv9W8m6BA678wu3Uecepbd4VivDI9e-lchotpaD0Q=w526-h296-rw', secondaryAlt: 'Caarzzy Android app My Rides screen', app: true, href: 'https://play.google.com/store/apps/details?id=com.caarzzy.app' },
 ]
 
 export const values = [
@@ -64,7 +63,7 @@ export const processSteps = [
   { title: 'Discover', text: 'We understand your business, audience, goals and what your current digital presence needs to do better.' },
   { title: 'Plan', text: 'We define the structure, content direction, design approach and scope so the project has a clear shape.' },
   { title: 'Design', text: 'We create an attractive, user-friendly experience that feels like your business—not a copied template.' },
-  { title: 'Develop', text: 'We build a responsive, functional and SEO-ready website that works beautifully across devices.' },
+  { title: 'Develop', text: 'We build and test the agreed website, app or software, with responsive layouts and search-ready content where relevant.' },
   { title: 'Launch & support', text: 'We test the details, launch with care and explain the next steps for keeping your website useful.' },
 ]
 
@@ -73,10 +72,12 @@ export const pricing = [
   { title: 'Landing page', price: 'Custom quote', text: 'A focused page for a campaign, service, offer or one clear conversion goal.' },
   { title: 'E-commerce website', price: 'Starting at ₹5,000', text: 'Choose a WhatsApp catalogue or online checkout. Product count, payments and delivery options affect the quote.' },
   { title: 'Website redesign', price: 'Custom quote', text: 'A fresh direction for an existing site that has outgrown its first impression.' },
+  { title: 'Mobile application', price: 'Custom quote', text: 'Mobile app scope based on users, features, integrations and release requirements.' },
+  { title: 'Custom business software', price: 'Custom quote', text: 'Dashboards, portals and workflow tools planned around your business requirements.' },
 ]
 
 export const faqs = [
-  { question: "What does Creative Code Hub build, and where is it based?", answer: "Creative Code Hub builds business websites, online stores and custom software in Transport Nagar, Lucknow. Harshit Gupta founded the business on 1 April 2025. We work with clients across India." },
+  { question: "What does Creative Code Hub build, and where is it based?", answer: "Creative Code Hub builds business websites, online stores, mobile apps and custom software, and provides SEO services. Founded by Harshit Gupta on 1 April 2025, the business is based in Transport Nagar, Lucknow and works with clients across India." },
   { question: 'How much does a business website cost in India?', answer: `Business websites start from ${businessWebsitePrice}. This includes ${businessWebsiteIncludes}; the final quote depends on the number of pages, content, functionality, integrations and level of custom design required.` },
   { question: "Should I choose a landing page, a business website or an online store?", answer: "Choose a landing page for one offer, such as admissions for a course. Choose a business website if visitors need to compare services or see past work. Choose an online store if customers need to browse products and place orders." },
   { question: "What should I send for a website quote?", answer: "Send your business name, location, services or product count, and preferred launch date. Tell us what a visitor should be able to do, such as request a quote, book a slot or pay online. A link to your current site also helps." },

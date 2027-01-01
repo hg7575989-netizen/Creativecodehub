@@ -288,4 +288,85 @@ body, .site-shell { color: var(--text); background: var(--bg); }
   .values-list .value-row { background: transparent; }
 }
 
-
+/* Homepage refresh: charcoal, warm copper and ivory with accessible, motion-safe UI. */
+.site-shell .logo-mark-image { background:#291b1a; border:1px solid rgba(255,176,120,.62); box-shadow:0 4px 16px rgba(255,132,79,.18); }
+.site-shell .logo-mark-image img { filter:grayscale(1) sepia(1) saturate(1.75) hue-rotate(337deg) brightness(1.1); }
+.site-shell .brand:hover .logo-mark-image,.site-shell .brand:focus-visible .logo-mark-image { box-shadow:0 0 0 3px rgba(255,176,120,.16),0 6px 22px rgba(255,132,79,.24);filter:none; }
+.site-shell .hero-copy h1 { font-size:clamp(3rem,5.4vw,5rem);line-height:1.02;letter-spacing:-.064em; }
+.site-shell .hero-copy .hero-lede { max-width:570px;line-height:1.65; }
+.site-shell .hero-phone { width:clamp(115px,12.6vw,180px);padding:8px;background:#17171b;border:1px solid #51413d;box-shadow:-15px 22px 38px rgba(0,0,0,.45); }
+.site-shell .phone-notch { background:#17171b; }
+.site-shell .phone-screen { min-height:clamp(210px,24vw,315px);padding:14px 10px 11px;background:radial-gradient(ellipse at 100% 0%,rgba(255,147,104,.32),transparent 50%),linear-gradient(155deg,#39201e,#19191e 70%);border:1px solid rgba(255,176,120,.13); }
+.site-shell .phone-mini-label { color:#f7c1a7;margin:0 0 9px;font-size:clamp(6px,.58vw,9px);letter-spacing:.06em; }
+.phone-app-mark { display:flex;margin:0 0 9px; }
+.phone-app-mark .logo-mark { width:26px;height:26px;min-width:26px;flex-basis:26px; }
+.site-shell .phone-screen strong { font-size:clamp(15px,1.6vw,23px);line-height:1.04;letter-spacing:-.045em;margin-bottom:12px; }
+.site-shell .phone-screen em { color:#ffb18a; }
+.phone-service { display:flex;align-items:center;gap:5px;margin-top:5px;padding:6px 5px;border-radius:6px;border:1px solid rgba(255,201,174,.17);background:rgba(255,246,239,.06);font-size:clamp(7px,.65vw,10px);color:#fff4ed; }
+.phone-service svg { flex:none;color:#ffb18a; }
+.phone-app-action { display:block;margin-top:9px;padding:7px 3px;color:#211713;background:#ffb18a;border-radius:6px;text-align:center;font-size:clamp(6px,.62vw,9px);font-weight:800;white-space:nowrap; }
+/* No invisible text if JavaScript or an observer is unavailable. */
+html.js .site-shell [data-reveal] { opacity:1;transform:none; }
+@keyframes homepage-enter { from { opacity:.86;transform:translateY(9px) } to { opacity:1;transform:translateY(0) } }
+@media (prefers-reduced-motion:no-preference) { html.js .site-shell [data-reveal].is-visible { animation:homepage-enter .42s ease-out both; } }
+.site-shell .work-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:20px; }
+.site-shell .project-visual { border-radius:18px;isolation:isolate; }
+.site-shell .project-visual-header { z-index:3;gap:5px;align-items:flex-start; }
+.site-shell .project-visual-header>span { background:rgba(19,19,24,.82);padding:7px 9px;border-radius:999px;color:#fff5ee;letter-spacing:.045em;line-height:1.25;font-weight:700; }
+.site-shell .project-view { z-index:4;opacity:1;transform:none;min-height:44px; }
+.site-shell .project-view svg { color:#ffb18a; }
+.site-shell .project-meta { display:block;padding-top:18px; }
+.site-shell .project-meta h3 { margin:5px 0 8px; }
+.site-shell .project-meta p { max-width:100%;font-size:.94rem;line-height:1.6; }
+.app-project-art { position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 74% 26%,rgba(255,158,111,.28),transparent 48%),linear-gradient(122deg,#392421,#232630 72%); }
+.app-project-copy { position:absolute;z-index:1;left:6%;top:29%;display:flex;flex-direction:column;gap:8px;max-width:37%; }
+.app-project-copy>span { color:#f4b69a;font-size:clamp(8px,.77vw,11px);font-weight:700;letter-spacing:.13em; }
+.app-project-copy strong { color:#fff5ee;font-size:clamp(1.4rem,3.2vw,2.9rem);line-height:1.05;letter-spacing:-.05em; }
+.app-project-copy small { color:#f1d6ca;font-size:clamp(9px,.95vw,14px);line-height:1.4; }
+.app-device { position:absolute;top:14%;height:82%;aspect-ratio:165/296;border:5px solid #141419;border-radius:16px;background:#141419;overflow:hidden;box-shadow:0 14px 24px rgba(0,0,0,.38); }
+.app-device-back { right:25%;transform:rotate(-8deg); }
+.app-device-front { right:7%;top:16%;transform:rotate(8deg); }
+.site-shell .app-device img { width:100%;height:100%;object-fit:contain;display:block;border-radius:10px;filter:none;transform:none; }
+.site-shell .project-card:hover .app-device img { transform:none;filter:none; }
+.work-more { display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;line-height:1.6; }
+.work-more a { color:var(--orange-light);text-decoration:underline;text-underline-offset:4px; }
+.work-more strong { color:var(--text); }
+.site-shell .service-card { border-radius:16px;min-height:230px; }
+.site-shell .service-card h3,.site-shell .pricing-card h3 { line-height:1.2; }
+.site-shell .service-card p,.site-shell .pricing-card p { font-size:.87rem;line-height:1.57; }
+.site-shell .service-link { font-size:.8rem; }
+.site-shell .pricing-grid { gap:12px; }
+.site-shell .pricing-card { border-radius:16px;min-height:228px;padding:18px; }
+.site-shell .pricing-card h3 { margin-top:12px; }
+.site-shell .pricing-card a { font-size:.77rem;min-height:44px; }
+.about-facts { display:flex;flex-direction:column;gap:8px;margin-top:20px;border-top:1px solid rgba(255,176,120,.27);padding-top:16px;font-size:.82rem;line-height:1.5;color:var(--muted); }
+.about-facts strong { color:var(--text);font-size:1rem; }.about-facts a { color:var(--orange-light);text-decoration:underline;text-underline-offset:4px; }
+.site-shell .contact-details a { min-height:54px; }
+.site-shell .form-grid input,.site-shell .form-grid select,.site-shell .form-grid textarea { min-height:44px;font-size:1rem; }
+.site-shell .contact-actions .button { font-size:.84rem; }.site-shell .contact-actions .button::before { content:none; }
+.site-shell .faq-item button { min-height:48px; }
+.site-shell .social-contact-strip { margin:0 auto 32px;max-width:1180px;display:flex; }
+.site-shell a:focus-visible,.site-shell button:focus-visible,.site-shell input:focus-visible,.site-shell select:focus-visible,.site-shell textarea:focus-visible { outline:2px solid #ffb18a;outline-offset:4px; }
+.skip-link { position:fixed;z-index:100;top:8px;left:8px;transform:translateY(-150%);background:#ffb18a;color:#171419;padding:10px 15px;border-radius:8px; }.skip-link:focus { transform:none; }
+.site-shell section[id] { scroll-margin-top:95px; }
+@media(max-width:760px) {
+ .site-shell .hero-copy h1 { font-size:clamp(2.6rem,11vw,4rem); }
+ .site-shell .hero-copy .hero-lede { font-size:.96rem; }
+ .site-shell .hero-phone { right:1%;width:106px;bottom:4px;padding:6px; }
+ .site-shell .phone-screen { min-height:190px;padding:9px 6px 7px; }
+ .phone-app-mark .logo-mark { width:20px;height:20px;min-width:20px;flex-basis:20px; }.phone-app-mark { margin-bottom:6px; }
+ .site-shell .phone-screen strong { margin-bottom:7px;font-size:13px; }
+ .phone-service { padding:4px 4px;font-size:7px;gap:3px; }.phone-service svg { width:10px;height:10px; }.phone-app-action { margin-top:6px;padding:5px 2px;font-size:6.5px; }
+ .site-shell .work-grid { grid-template-columns:1fr;gap:30px; }
+ .site-shell .project-meta p,.site-shell .section-intro p,.site-shell .investment-heading p,.site-shell .contact-copy>p { font-size:.94rem;line-height:1.6; }
+ .site-shell .service-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+ .site-shell .service-card { min-height:224px;padding:15px; }
+ .site-shell .service-card p,.site-shell .pricing-card p { font-size:.85rem; }
+ .site-shell .pricing-card { min-height:216px;padding:14px; }
+ .site-shell .form-grid { grid-template-columns:1fr; }.site-shell .form-grid label { font-size:.85rem; }
+ .site-shell .social-contact-strip { flex-direction:column;gap:12px; }
+ .site-shell .primary-nav>a:not(.nav-cta) { min-height:44px; }
+ .site-shell .primary-nav>a,.site-shell .nav-cta { font-size:.88rem; }
+}
+@media(max-width:390px) { .site-shell .service-grid,.site-shell .pricing-grid { display:grid;grid-template-columns:1fr; }.site-shell .service-card,.site-shell .pricing-card { min-height:0;margin-bottom:0; }.site-shell .service-card-featured { grid-column:auto; } }
+@media(prefers-reduced-motion:reduce) { html.js .site-shell [data-reveal] { animation:none!important;opacity:1!important;transform:none!important; } }
