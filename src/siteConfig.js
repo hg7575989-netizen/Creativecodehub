@@ -10,7 +10,7 @@ export const brand = {
     { label: 'Call line 2', value: '+917355639544', display: '+91 73556 39544', type: 'call' },
     { label: 'Call line 3', value: '+916393956624', display: '+91 63939 56624', type: 'call' },
   ],
-  email: 'graphicdesigner.harshit@gmail.com',
+  email: 'harshit.gupta@creativecodehub.co.in',
   whatsappNumber: whatsappConfig.number,
   whatsappMessage: whatsappConfig.defaultMessage,
   socialLinks: {
