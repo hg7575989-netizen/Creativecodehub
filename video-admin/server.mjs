@@ -1,0 +1,156 @@
+import http from 'node:http';
+import {randomBytes,randomUUID,scryptSync,timingSafeEqual} from 'node:crypto';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {createWriteStream} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Transform} from 'node:stream';
+import {pipeline} from 'node:stream/promises';
+import {SERVICES,SITE,LIMITS,metadata,validateCatalog,videoPath} from './catalog.mjs';
+import {transcode} from './transcode.mjs';
+import {cloudStorage,triggerDeploy} from './storage.mjs';
+const env=process.env;
+const store=cloudStorage(env);
+const production=env.NODE_ENV==='production';
+const configured=Boolean(store && env.ADMIN_PASSWORD?.length>=16 && env.PUBLIC_ORIGIN && env.RENDER_DEPLOY_HOOK && env.BUILD_TOKEN?.length>=32);
+const origin=env.PUBLIC_ORIGIN ? new URL(env.PUBLIC_ORIGIN).origin : 'http://localhost:10000';
+if(production&&env.PUBLIC_ORIGIN&&(!origin.startsWith('https://')||origin!==env.PUBLIC_ORIGIN))throw new Error('PUBLIC_ORIGIN must be an exact HTTPS origin without trailing slash.');
+const salt=randomBytes(16), hash=env.ADMIN_PASSWORD?.length>=16?scryptSync(env.ADMIN_PASSWORD,salt,64):randomBytes(64);
+const sessions=new Map();
+const loginAttempts=[];
+let busy=false,cached,cacheTime=0;
+const SESSION_MS=30*60*1000;
+const paths={'/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js'};
+const mime={'admin.html':'text/html; charset=utf-8','admin.css':'text/css; charset=utf-8','admin.js':'text/javascript; charset=utf-8'};
+function headers(res){
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://res.cloudinary.com; media-src blob: https://res.cloudinary.com; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+  if(production)res.setHeader('Strict-Transport-Security','max-age=31536000');
+}
+function json(res,code,data){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data))}
+function session(req){
+  const id=req.headers.cookie?.match(/(?:^|;\s*)cch_admin=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const s=sessions.get(id);
+  if(!s||s.expiry<Date.now()){sessions.delete(id);return null;}
+  return {id,...s};
+}
+function cookie(res,id,maxAge){res.setHeader('Set-Cookie','cch_admin='+id+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+(production?'; Secure':''))}
+function assertOrigin(req){
+  if(req.headers.origin!==origin)throw Object.assign(new Error('Request origin rejected.'),{status:403});
+}
+function auth(req,res,mutate=false){
+  const s=session(req);
+  if(!s){json(res,401,{error:'Sign in first.'});return null}
+  if(mutate){assertOrigin(req);if(req.headers['x-csrf-token']!==s.csrf){json(res,403,{error:'Invalid session token.'});return null}}
+  return s;
+}
+async function bodyJson(req,max=10000){
+  if(!/^application\/json(?:;|$)/.test(req.headers['content-type']??''))throw Object.assign(new Error('Expected JSON.'),{status:415});
+  const buffers=[];let size=0;
+  for await(const c of req){size+=c.length;if(size>max)throw Object.assign(new Error('Request too large.'),{status:413});buffers.push(c)}
+  try{return JSON.parse(Buffer.concat(buffers).toString('utf8'))}catch{throw Object.assign(new Error('Invalid JSON.'),{status:400})}
+}
+async function catalog(fresh=false){
+  if(!store)throw Object.assign(new Error('Media storage is not configured.'),{status:503});
+  if(!fresh&&cached&&Date.now()-cacheTime<30000)return cached;
+  cached=await store.getCatalog();cacheTime=Date.now();return cached;
+}
+function setCache(c){cached=c;cacheTime=Date.now()}
+const date=()=>new Date().toISOString().slice(0,10);
+const slug=t=>t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45).replace(/-$/,'')||'video';
+const safeResponse=async data=>{
+  const saved=await store.saveCatalog(data);setCache(saved);
+  try{const deploy=await triggerDeploy();return {catalog:saved,deploymentStarted:deploy}}catch{return {catalog:saved,deploymentStarted:false,warning:'Catalog saved, but the website deploy did not start. Use Retry deployment.'}}
+};
+function limitBytes(max){let size=0;return new Transform({transform(c,e,cb){size+=c.length;cb(size>max?Object.assign(new Error('Video exceeds 60 MB.'),{status:413}):null,c)}})}
+const server=http.createServer(async(req,res)=>{
+  headers(res);
+  const path=new URL(req.url,'http://local').pathname;
+  try{
+    if(req.method==='GET'&&path==='/healthz')return json(res,200,{status:'ok',configured});
+    if(req.method==='GET'&&path==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('User-agent: *\nDisallow: /\n')}
+    if(req.method==='GET'&&Object.hasOwn(paths,path)){res.writeHead(200,{'Content-Type':mime[paths[path]]});return res.end(await readFile(new URL(paths[path],import.meta.url)))}
+    // Only the static-site build can read the catalog API. It receives published metadata only.
+    if(req.method==='GET'&&path==='/api/build/catalog'){
+      const expected='Bearer '+(env.BUILD_TOKEN??'');const supplied=String(req.headers.authorization??'');
+      if(!env.BUILD_TOKEN||Buffer.byteLength(supplied)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(supplied),Buffer.from(expected)))return json(res,401,{error:'Unauthorized.'});
+      return json(res,200,await catalog(false));
+    }
+    if(path==='/api/session'&&req.method==='GET'){
+      const s=session(req);return json(res,200,{authenticated:!!s,configured,csrf:s?.csrf,services:SERVICES,limits:LIMITS});
+    }
+    if(path==='/api/login'&&req.method==='POST'){
+      assertOrigin(req);
+      if(!configured)return json(res,503,{error:'Admin setup is not complete. Configure the Render environment first.'});
+      const now=Date.now();while(loginAttempts.length&&loginAttempts[0]<now-15*60*1000)loginAttempts.shift();
+      if(loginAttempts.length>=8)return json(res,429,{error:'Too many login attempts. Wait 15 minutes.'});
+      loginAttempts.push(now);
+      const {password}=await bodyJson(req,2048);
+      const valid=typeof password==='string'&&password.length<=256&&timingSafeEqual(scryptSync(password,salt,64),hash);
+      if(!valid)return json(res,401,{error:'Invalid password.'});
+      loginAttempts.length=0;
+      const old=session(req);if(old)sessions.delete(old.id);
+      for(const [id,s] of sessions)if(s.expiry<now)sessions.delete(id);
+      if(sessions.size>=10)sessions.delete(sessions.keys().next().value);
+      const id=randomBytes(32).toString('hex'),csrf=randomBytes(24).toString('hex');sessions.set(id,{csrf,expiry:now+SESSION_MS});
+      cookie(res,id,SESSION_MS/1000);return json(res,200,{authenticated:true,csrf});
+    }
+    if(!path.startsWith('/api/admin/'))return json(res,404,{error:'Not found.'});
+    const s=auth(req,res,req.method!=='GET');if(!s)return;
+    if(path==='/api/admin/logout'&&req.method==='POST'){sessions.delete(s.id);cookie(res,'',0);return json(res,200,{ok:true})}
+    if(path==='/api/admin/catalog'&&req.method==='GET')return json(res,200,await catalog(true));
+    if(path==='/api/admin/redeploy'&&req.method==='POST'){const started=await triggerDeploy();return json(res,200,{deploymentStarted:started})}
+    if(busy)return json(res,409,{error:'Another publishing task is running. Wait and retry.'});
+    if(path==='/api/admin/publish'&&req.method==='POST'){
+      busy=true;
+      let dir;
+      try{
+        const length=Number(req.headers['content-length']);
+        if(!Number.isSafeInteger(length)||length<100||length>LIMITS.inputBytes)return json(res,413,{error:'Video must be 60 MB or smaller.'});
+        if(!/^(video\/(mp4|quicktime|webm|x-matroska)|application\/octet-stream)$/.test(req.headers['content-type']??''))return json(res,415,{error:'Choose MP4, MOV or WebM.'});
+        let meta;try{meta=metadata(JSON.parse(Buffer.from(String(req.headers['x-video-meta']??''),'base64').toString('utf8')))}catch(e){return json(res,400,{error:e.message})}
+        const current=await catalog(true);
+        if(current.items.length>=LIMITS.items)return json(res,409,{error:'The free-tier catalog limit is 30 published videos.'});
+        dir=await mkdtemp(join(tmpdir(),'cch-video-'));
+        const input=join(dir,'input'),output=join(dir,'output.mp4'),poster=join(dir,'poster.webp');
+        // The original never becomes a public URL and is removed even on failure.
+        await pipeline(req,limitBytes(LIMITS.inputBytes),createWriteStream(input,{flags:'wx',mode:0o600}));
+        const props=await transcode(input,output,poster);
+        const id=slug(meta.title)+'-'+randomUUID().slice(0,12);
+        const media=await store.uploadMedia(id,output,poster);
+        const now=new Date().toISOString();
+        const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now};
+        const next=validateCatalog({version:1,items:[item,...current.items],pageDates:{...current.pageDates,[meta.service]:date()}});
+        return json(res,201,{...(await safeResponse(next)),videoPath:videoPath(item),originalBytes:length,optimizedBytes:props.bytes});
+      }finally{if(dir)await rm(dir,{recursive:true,force:true}).catch(()=>{});busy=false;}
+    }
+    if(path==='/api/admin/update'&&req.method==='POST'){
+      busy=true;try{
+        const input=await bodyJson(req),meta=metadata(input);
+        const current=await catalog(true),existing=current.items.find(x=>x.id===input.id);
+        if(!existing)return json(res,404,{error:'Video not found.'});
+        const item={...existing,...meta,updatedAt:new Date().toISOString()};
+        return json(res,200,await safeResponse({version:1,items:current.items.map(x=>x.id===item.id?item:x),pageDates:{...current.pageDates,[existing.service]:date(),[meta.service]:date()}}));
+      }finally{busy=false}
+    }
+    if(path==='/api/admin/unpublish'&&req.method==='POST'){
+      busy=true;try{
+        const input=await bodyJson(req),current=await catalog(true),existing=current.items.find(x=>x.id===input.id);
+        if(!existing)return json(res,404,{error:'Video not found.'});
+        return json(res,200,await safeResponse({version:1,items:current.items.filter(x=>x.id!==input.id),pageDates:{...current.pageDates,[existing.service]:date()}}));
+      }finally{busy=false}
+    }
+    return json(res,404,{error:'Not found.'});
+  }catch(err){
+    // Never return credentials, stack traces, filesystem paths, or provider payloads.
+    if(!res.headersSent&&!res.destroyed)json(res,err.status??500,{error:[400,403,413,415,503].includes(err.status)?err.message:'Processing or publishing failed. Review configuration, storage quota or video format, then retry.'});
+    if(!res.destroyed&&res.headersSent&&!res.writableEnded)res.end();
+  }
+});
+server.requestTimeout=180000;server.headersTimeout=15000;server.keepAliveTimeout=5000;
+server.listen(Number(env.PORT||10000),'0.0.0.0',()=>console.log('Video admin started; configured:',configured));

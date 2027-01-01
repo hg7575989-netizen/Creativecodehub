@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!catalog.mjs
+!transcode.mjs
+!storage.mjs
+!server.mjs
+!admin.html
+!admin.css
+!admin.js
