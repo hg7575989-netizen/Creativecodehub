@@ -386,3 +386,49 @@ html.js .site-shell [data-reveal] { opacity:1;transform:none; }
 .site-shell .contact-copy h2 { font-size:clamp(2.5rem,4.3vw,4.2rem);line-height:1.04; }
 @media(max-width:1060px) and (min-width:761px) { .site-shell .primary-nav { gap:12px; }.site-shell .primary-nav>a:not(.nav-cta) { font-size:.73rem; } }
 @media(max-width:760px) { .site-shell .primary-nav>a:not(.nav-cta) { font-size:.95rem; }.site-shell .work-section,.site-shell .section-services,.site-shell .values-section,.site-shell .process-section,.site-shell .faq-section { padding-top:76px; }.site-shell .work-section,.site-shell .values-section,.site-shell .process-section,.site-shell .faq-section { padding-bottom:76px; }.site-shell .contact-section { padding-top:70px;padding-bottom:70px; }.site-shell .contact-copy h2 { font-size:clamp(2.4rem,10.5vw,3.4rem); } }
+
+/* Original themed service illustrations; static dimensions prevent layout shift. */
+.site-shell .service-grid { align-items:stretch;gap:14px; }
+.site-shell .service-grid .service-card { display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;gap:0;overflow:hidden; }
+.site-shell .service-card-art { position:relative;z-index:1;overflow:hidden;aspect-ratio:380/252;flex:none;width:100%;border-radius:11px;background:#242125;border:1px solid rgba(255,176,120,.15); }
+.site-shell .service-card-art img { display:block;width:100%;height:100%;object-fit:cover;transition:transform .36s ease; }
+.site-shell .service-card:hover .service-card-art img,.site-shell .service-card:focus-visible .service-card-art img { transform:scale(1.035); }
+.site-shell .service-card-body { margin-top:0;padding:0 8px;flex:1; }
+.site-shell .service-card h3 { max-width:none;margin:15px 0 8px;font-size:1.04rem;line-height:1.25; }
+.site-shell .service-card p { max-width:none;font-size:.86rem;line-height:1.55; }
+.site-shell .service-link { margin:13px 8px 4px;min-height:32px; }
+.site-shell .service-card .card-glow { pointer-events:none; }
+@media(min-width:1061px) {
+ .site-shell .service-grid .service-card-featured { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:1fr auto;gap:12px 18px;padding:20px;align-items:center; }
+ .site-shell .service-card-featured .service-card-art { grid-column:2;grid-row:1/3;align-self:center; }
+ .site-shell .service-card-featured .service-card-body { grid-column:1;grid-row:1;align-self:center;padding:0 3px; }
+ .site-shell .service-card-featured h3 { font-size:1.38rem;margin-top:0; }
+ .site-shell .service-card-featured p { font-size:.92rem; }
+ .site-shell .service-card-featured .service-link { grid-column:1;grid-row:2;margin:0 3px 4px; }
+}
+@media(min-width:761px) and (max-width:1060px) {
+ .site-shell .service-grid .service-card-featured { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto;gap:10px 15px;padding:17px;align-items:center; }
+ .site-shell .service-card-featured .service-card-art { grid-column:2;grid-row:1/3;align-self:center; }
+ .site-shell .service-card-featured .service-card-body { grid-column:1;grid-row:1;align-self:center; }
+ .site-shell .service-card-featured .service-link { grid-column:1;grid-row:2;margin-top:0; }
+}
+@media(max-width:760px) {
+ .site-shell .service-grid { gap:11px; }
+ .site-shell .service-grid .service-card { padding:9px; }
+ .site-shell .service-card-body { padding:0 5px; }
+ .site-shell .service-card h3 { margin:12px 0 7px;font-size:.96rem; }
+ .site-shell .service-card p { font-size:.82rem;line-height:1.55; }
+ .site-shell .service-link { font-size:.76rem;margin:8px 5px 2px;min-height:44px; }
+ .site-shell .service-grid .service-card-featured { grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;gap:6px 10px;align-items:center; }
+ .site-shell .service-card-featured .service-card-art { grid-column:2;grid-row:1/3;align-self:center; }
+ .site-shell .service-card-featured .service-card-body { grid-column:1;grid-row:1;align-self:center; }
+ .site-shell .service-card-featured .service-link { grid-column:1;grid-row:2; }
+}
+@media(max-width:480px) {
+ .site-shell .service-grid { display:grid;grid-template-columns:1fr; }
+ .site-shell .service-grid .service-card,.site-shell .service-grid .service-card-featured { display:flex;flex-direction:column;align-items:stretch;grid-column:auto;padding:11px; }
+ .site-shell .service-card-art { aspect-ratio:380/252; }
+ .site-shell .service-card h3 { font-size:1.07rem; }
+ .site-shell .service-card p { font-size:.91rem; }
+}
+@media(prefers-reduced-motion:reduce) { .site-shell .service-card-art img { transition:none!important;transform:none!important; } }
