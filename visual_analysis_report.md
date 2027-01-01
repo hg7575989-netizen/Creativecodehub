@@ -173,7 +173,7 @@ ALL 3 PAGES HAVE STRUCTURED DATA (JSON-LD):
    - Name: Creative Code Hub
    - URL: https://creativecodehub.onrender.com/
    - Logo: creative-code-hub-circular.webp
-   - Email: graphicdesigner.harshit@gmail.com
+   - Email: harshit.gupta@creativecodehub.co.in
    - Telephone: +91-7991848977
    - Area served: Lucknow, Uttar Pradesh, India
    - Contact points with available languages (en, hi)

@@ -11,7 +11,7 @@ organization:
   url: https://creativecodehub.co.in
   logo: https://creativecodehub.co.in/creative-code-hub-circular.webp
   telephone: +91-7991848977
-  email: graphicdesigner.harshit@gmail.com
+  email: harshit.gupta@creativecodehub.co.in
   area_served: [Lucknow, Uttar Pradesh, India]
   contact_points:
     - type: sales
@@ -58,7 +58,7 @@ services:
 contact:
   whatsapp: +91-7991848977
   whatsapp_alt: +91-7355639544
-  email: graphicdesigner.harshit@gmail.com
+  email: harshit.gupta@creativecodehub.co.in
   form: https://creativecodehub.co.in/contact
 
 ai_crawlers:
