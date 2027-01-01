@@ -1,0 +1,57 @@
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { SITE,SERVICES,validateCatalog,videoPath } from '../video-admin/catalog.mjs';
+const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const xml=html;
+const safeJson=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+const duration=d=>Math.floor(d/60)+':'+String(d%60).padStart(2,'0');
+const schema=v=>({'@context':'https://schema.org','@type':'VideoObject',name:v.title,description:v.description,thumbnailUrl:[v.posterUrl],uploadDate:v.uploadDate,duration:'PT'+v.duration+'S',contentUrl:v.videoUrl,url:SITE+videoPath(v),mainEntityOfPage:SITE+videoPath(v),publisher:{'@type':'Organization',name:'Creative Code Hub',url:SITE}});
+const card=v=>`<article class="cch-video-card"><div class="cch-video-frame"><button type="button" class="cch-video-play" data-video="${html(v.videoUrl)}" data-poster="${html(v.posterUrl)}" aria-label="Play ${html(v.title)}"><img src="${html(v.posterUrl)}" alt="" loading="lazy" decoding="async" width="640" height="360"><span class="cch-video-icon" aria-hidden="true">▶</span><span class="cch-video-time">${duration(v.duration)}</span></button></div><div class="cch-video-body"><h3>${html(v.title)}</h3><p>${html(v.description)}</p><a href="${videoPath(v)}">Watch on dedicated video page →</a></div></article>`;
+const section=items=>`<section class="cch-video-section" aria-labelledby="cch-video-heading"><h2 id="cch-video-heading">See our work and expertise</h2><p>Watch Creative Code Hub explain and demonstrate relevant services.</p><div class="cch-video-grid">${items.map(card).join('')}</div></section>`;
+const watch=v=>`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(v.title)} | Creative Code Hub Video</title><meta name="description" content="${html(v.description.replace(/\s+/g,' ').slice(0,160))}"><link rel="canonical" href="${SITE+videoPath(v)}"><meta property="og:type" content="video.other"><meta property="og:title" content="${html(v.title)}"><meta property="og:description" content="${html(v.description.replace(/\s+/g,' ').slice(0,160))}"><meta property="og:url" content="${SITE+videoPath(v)}"><meta property="og:image" content="${html(v.posterUrl)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${html(v.posterUrl)}"><link rel="icon" href="/creative-code-hub-circular-128.webp" type="image/webp"><link rel="stylesheet" href="/cch-video.css"><script type="application/ld+json">${safeJson(schema(v))}</script></head><body class="cch-watch"><header><a href="/" class="cch-watch-brand">Creative Code Hub</a><a href="/${v.service}/">Explore ${html(SERVICES[v.service])}</a></header><main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/${v.service}/">${html(SERVICES[v.service])}</a> / Video</nav><h1>${html(v.title)}</h1><div class="cch-watch-player"><video controls playsinline preload="none" poster="${html(v.posterUrl)}" width="${v.width}" height="${v.height}" src="${html(v.videoUrl)}">Your browser does not support video. <a href="${html(v.videoUrl)}">Open video</a>.</video></div><div class="cch-watch-info"><p class="cch-watch-date">Published <time datetime="${v.uploadDate}">${v.uploadDate.slice(0,10)}</time> · ${duration(v.duration)}</p><h2>About this video</h2><p class="cch-watch-description">${html(v.description)}</p><a class="cch-watch-cta" href="/${v.service}/">Learn more about ${html(SERVICES[v.service])} →</a></div></main><footer><a href="/#contact">Contact Creative Code Hub</a> · <a href="/">Home</a></footer></body></html>`;
+export async function injectVideos(raw,dist='dist'){
+  const catalog=validateCatalog(raw);
+  for(const service of Object.keys(SERVICES)){
+    const items=catalog.items.filter(v=>v.service===service);
+    if(!items.length)continue;
+    const path=resolve(dist,service,'index.html');let doc=await readFile(path,'utf8');
+    if(!doc.includes('</main>')||!doc.includes('</head>'))throw new Error('No service page insertion point: '+service);
+    doc=doc.replace('</head>','<link rel="stylesheet" href="/cch-video.css"><script defer src="/cch-video.js"></script></head>');
+    doc=doc.replace('</main>',section(items)+'</main>');
+    await writeFile(path,doc);
+  }
+  for(const v of catalog.items){
+    const path=resolve(dist,'videos',v.id);await mkdir(path,{recursive:true});await writeFile(resolve(path,'index.html'),watch(v));
+  }
+  const sitemap=resolve(dist,'sitemap.xml');
+  let existing=await readFile(sitemap,'utf8');
+  for(const [service,date] of Object.entries(catalog.pageDates)){
+    existing=existing.replace(/<url>[\s\S]*?<\/url>/g,url=>{
+      if(!url.includes('<loc>'+SITE+'/'+service+'/</loc>'))return url;
+      const old=url.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+      if(old&&old>=date)return url;
+      return old?url.replace(/<lastmod>[^<]+<\/lastmod>/,'<lastmod>'+xml(date)+'</lastmod>'):url.replace('</loc>','</loc>\n    <lastmod>'+xml(date)+'</lastmod>');
+    });
+  }
+  if(catalog.items.length){
+    if(!existing.includes('xmlns:video='))existing=existing.replace('<urlset ','<urlset xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" ');
+    const items=catalog.items.map(v=>`  <url><loc>${SITE+videoPath(v)}</loc><lastmod>${v.updatedAt.slice(0,10)}</lastmod><video:video><video:thumbnail_loc>${xml(v.posterUrl)}</video:thumbnail_loc><video:title>${xml(v.title)}</video:title><video:description>${xml(v.description)}</video:description><video:content_loc>${xml(v.videoUrl)}</video:content_loc><video:duration>${v.duration}</video:duration><video:publication_date>${v.uploadDate}</video:publication_date></video:video></url>`).join('\n');
+    existing=existing.replace('</urlset>',items+'\n</urlset>');
+  }
+  await writeFile(sitemap,existing);
+  console.log('Added '+catalog.items.length+' published video watch pages and service-page placements.');
+}
+async function main(){
+  const endpoint=process.env.CCH_VIDEO_MANIFEST_URL;
+  if(!endpoint){console.log('Video studio catalog not configured; public site unchanged.');return;}
+  const u=new URL(endpoint);
+  if(u.protocol!=='https:'||!/^[-a-z0-9]+\.onrender\.com$/.test(u.hostname)||u.port||u.username||u.password||u.pathname!=='/api/build/catalog'||u.search||u.hash)throw new Error('Invalid CCH_VIDEO_MANIFEST_URL.');
+  const token=process.env.CCH_VIDEO_BUILD_TOKEN;
+  if(!token||token.length<32)throw new Error('Static build catalog credential missing.');
+  const response=await fetch(u,{signal:AbortSignal.timeout(180000),redirect:'error',headers:{Accept:'application/json',Authorization:'Bearer '+token}});
+  if(!response.ok)throw new Error('Video catalog unavailable; preserve previous production deployment.');
+  const text=await response.text();if(text.length>256000)throw new Error('Video catalog exceeds limits.');
+  await injectVideos(JSON.parse(text));
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await main();
