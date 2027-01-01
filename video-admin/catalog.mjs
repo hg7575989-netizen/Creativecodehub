@@ -13,7 +13,7 @@ export const SERVICES = Object.freeze({
   'video-editing-services-lucknow':'Video Editing & Branding',
   'youtube-automation-services':'YouTube Automation Services',
 });
-export const LIMITS = Object.freeze({ inputBytes: 60*1024*1024, outputBytes: 16*1024*1024, duration:120, items:30 });
+export const LIMITS = Object.freeze({ inputBytes: 60*1024*1024, outputBytes: 50*1024*1024, duration:120, items:30 });
 const own=(o,k)=>Object.hasOwn(o,k);
 export function cleanText(value,min,max,label) {
   if(typeof value!=='string') throw new Error(label+' is required.');
@@ -43,8 +43,8 @@ export function validateCatalog(raw) {
     seen.add(x.id);
     const vals=metadata(x);
     if(!Number.isInteger(x.duration)||x.duration<1||x.duration>LIMITS.duration ||
-       !Number.isInteger(x.width)||x.width<2||x.width>1280 ||
-       !Number.isInteger(x.height)||x.height<2||x.height>1280 ||
+       !Number.isInteger(x.width)||x.width<2||x.width>1920 ||
+       !Number.isInteger(x.height)||x.height<2||x.height>1920||x.width*x.height>1920*1080 ||
        !Number.isInteger(x.bytes)||x.bytes<1||x.bytes>LIMITS.outputBytes) throw new Error('Invalid video properties.');
     const validDate=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s));
     if(!validDate(x.uploadDate)||!validDate(x.updatedAt)) throw new Error('Invalid timestamp.');

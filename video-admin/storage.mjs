@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { openAsBlob } from 'node:fs';
 import { emptyCatalog, validateCatalog, mediaUrl } from './catalog.mjs';
 
+
 const PREFIX='cch-video-publisher/';
 export function cloudStorage(env=process.env) {
   const name=env.CLOUDINARY_CLOUD_NAME, key=env.CLOUDINARY_API_KEY, secret=env.CLOUDINARY_API_SECRET;
@@ -49,7 +50,7 @@ export function cloudStorage(env=process.env) {
     return data;
   }
   async function uploadMedia(id,videoPath,posterPath,onParts=()=>{}) {
-    const result=await callUpload('video','upload',{public_id:PREFIX+id,overwrite:'false',type:'upload'},{blob:await openAsBlob(videoPath,{type:'video/mp4'}),name:'video.mp4'});
+    const result=await callUpload('video','upload',{public_id:PREFIX+id,overwrite:'false',type:'upload'},{blob:await openAsBlob(videoPath,{type:'video/mp4'}),name:'video.mp4'},180000);
     onParts(1);
     const image=await callUpload('image','upload',{public_id:PREFIX+id,overwrite:'false',type:'upload'},{blob:await openAsBlob(posterPath,{type:'image/webp'}),name:'poster.webp'});
     onParts(2);
@@ -102,6 +103,7 @@ export function cloudStorage(env=process.env) {
   }
   return {getCatalog,saveCatalog,uploadMedia,deleteMedia,testStorage};
 }
+
 
 export async function triggerDeploy(env=process.env) {
   const hook=env.RENDER_DEPLOY_HOOK;
