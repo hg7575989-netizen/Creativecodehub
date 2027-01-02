@@ -26,6 +26,42 @@ function card(title, body, href, image = '', alt = '', status = '') {
 function section(title, contents, two = false) {
   return `<section><h2>${escape(title)}</h2><div class="grid${two ? ' two' : ''}">${contents}</div></section>`
 }
+// Match the homepage's public business identifier. The office and service area are distinct.
+function businessIdentity(brand) {
+  return {
+    '@type':'LocalBusiness', '@id':SITE+'/#organization', name:'Creative Code Hub', url:SITE+'/',
+    foundingDate:'2025-04-01', founder:{'@type':'Person','@id':SITE+'/#founder',name:'Harshit Gupta'},
+    address:{'@type':'PostalAddress',streetAddress:'S-468, Transport Nagar',addressLocality:'Lucknow',
+      addressRegion:'Uttar Pradesh',postalCode:'226012',addressCountry:'IN'},
+    areaServed:['Lucknow','Uttar Pradesh','India'], email:brand.email, telephone:brand.phone,
+    hasMap:maps, sameAs:[maps,brand.socialLinks.instagram,brand.socialLinks.facebook]
+  }
+}
+
+// Build the public guide and catalogue from the published routes, never from the legacy root files.
+function publishGuide(dist, brand, pages, directory, price) {
+  const services = [...directory].map(([path, name]) => ({name, url:SITE+path}))
+  const links = pages.map(p => ({name:p.label, url:SITE+p.path}))
+  const catalog = {
+    organization:businessIdentity(brand), pages:links, services,
+    businessWebsite:{startingPrice:price, scope:'Business website. Confirm the pages, integrations and recurring costs before booking.',
+      url:SITE+'/website-development-lucknow/'},
+    projectStatus:SITE+'/projects/', contact:SITE+'/contact/'
+  }
+  writeFileSync(resolve(dist,'ai-catalog.json'),JSON.stringify(catalog,null,2)+'\n')
+  const guide = resolve(dist,'llms.txt')
+  const summary = readFileSync(guide,'utf8').trimEnd()
+  const index = [
+    '## Official pages for customers across India',
+    ...links.map(p => '- ['+p.name+']('+p.url+')'),
+    '- [Service catalogue (JSON)]('+SITE+'/ai-catalog.json)',
+    '',
+    'Creative Code Hub is based in Transport Nagar, Lucknow. Businesses across India can review project requirements and designs remotely. The Projects page distinguishes published apps, live websites, private software and work in development.',
+    'For All World Express, the public logistics website and the management software in development are separate projects.'
+  ].join('\n')
+  if (!summary.includes(SITE+'/ai-catalog.json')) writeFileSync(guide,summary+'\n\n'+index+'\n')
+}
+
 function page({path, label, title, description, heading, intro, body, type}, brand) {
   const canonical = SITE + path
   const crumbs = [
@@ -36,6 +72,10 @@ function page({path, label, title, description, heading, intro, body, type}, bra
     {'@type':type,'@id':canonical + '#webpage',url:canonical,name:title,description,inLanguage:'en-IN',isPartOf:{'@id':SITE+'/#website'},about:{'@id':SITE+'/#organization'},breadcrumb:{'@id':canonical+'#breadcrumb'}},
     {'@type':'BreadcrumbList','@id':canonical+'#breadcrumb',itemListElement:crumbs},
   ]}
+  if (type === 'AboutPage') {
+    graph['@graph'][0].mainEntity = {'@id':SITE+'/#organization'}
+    graph['@graph'].push(businessIdentity(brand))
+  }
   return `<!doctype html>
 <!-- cch-hub -->
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,9 +91,11 @@ export function publishSiteHubs(dist, {brand, services, projects, values, proces
   const wa = 'https://wa.me/' + brand.whatsappNumber + '?text=' + encodeURIComponent('Hello Creative Code Hub, I would like to discuss a project.')
   const contact = `<div class="cta"><h2>Let's discuss your project</h2><p>Share what you want your customers or team to be able to do. We can help you choose a suitable solution.</p><div class="actions">${a('/contact/','Contact us','class="button"')}${a(wa,'Chat on WhatsApp','class="button secondary"')}</div></div>`
   const byPath = new Map(services.filter(s=>!['Website Redesign','UI/UX Design'].includes(s.title)).map(s=>[s.href,s]))
+  const directory = new Map()
   function service(path, title, note = '') {
     const s = byPath.get(path)
     if (!s) throw new Error('Missing service: '+path)
+    directory.set(path, title || s.title)
     return card(title || s.title, s.text + (note ? ' ' + note : ''), a(path,'Explore ' + (title || s.title)))
   }
   const servicesBody = section('Websites, apps & business software',[
@@ -86,8 +128,10 @@ export function publishSiteHubs(dist, {brand, services, projects, values, proces
     ['Style40','An app for exploring visual interior design inspiration.','com.style40.app'],
     ['Pashu Parivar','A mobile experience for livestock discovery and listings.','com.pashu_parivar'],
   ].map(([name, desc, id])=>card(name,desc,external('https://play.google.com/store/apps/details?id='+id,'View '+name+' on Google Play'),'','','Android application')).join('')
-  const projectBody = section('Published mobile applications',apps,true) + section('Software & website projects',webWork,true) + `<section><h2>Explore the development services</h2><p>See the types of applications and systems we can build for your own business.</p><div class="actions">${a('/application-development-lucknow/','Mobile app development','class="button secondary"')}${a('/software-development-lucknow/','Software development','class="button secondary"')}${a('/website-development-lucknow/','Website development','class="button secondary"')}</div></section>` + contact
-  const aboutBody = `<section><h2>Our business</h2><div class="grid two">${card('Founder & owner','Harshit Gupta founded Creative Code Hub on 1 April 2025. We build websites, applications and business software, and help businesses improve search visibility.')}${card('Based in Lucknow, serving India',address+'. We work with businesses across India and can coordinate project requirements, design reviews and development remotely.',external(maps,'View business on Google Maps'))}</div></section>` + section('How we work',processSteps.map(s=>card(s.title,s.text)).join('')) + section('What matters to us',values.map(s=>card(s.title,s.text)).join(''),true) + `<section><h2>Explore our work and services</h2><p>${a('/projects/','See live projects and their current status')} or ${a('/services/','browse all digital services')} to find the right starting point.</p></section>` + contact
+  const buyingExamples = `<section><h2>Does a travel website need instant checkout?</h2><p>When a trip needs a custom quote, a searchable catalogue can take the customer from browsing to a specific enquiry. Green Vacations shows how this works.</p><ol class="list"><li><strong>Shortlist a trip.</strong> In the holiday catalogue, choose a duration such as 5 to 7 days and filter by budget per person.</li><li><strong>Request a quote.</strong> The traveller sends an enquiry and receives a reference number. The travel team then prepares an itinerary and an itemised quote.</li><li><strong>Confirm the details.</strong> The traveller can ask for changes before approval. A booking requires written confirmation from Green Vacations.</li></ol><p>${external('https://www.greenvacations.co/holidays','Try the live holiday filters')} or ${a('/ecommerce-website-development-lucknow/','compare a catalogue with online checkout')} for your business.</p></section><section><h2>When does a mobile app make sense?</h2><p>In Caarzzy, a driver can publish a shared ride and a passenger can request a seat. Both need to follow updates after that first request. This ongoing interaction is a reason to consider an app. For a one-time quote, a website enquiry form may be enough.</p><p>Caarzzy is listed on Google Play by Trust and Technology. ${a('/application-development-lucknow/','See the app features and publisher details')}.</p></section>`
+  const projectBody = section('Published mobile applications',apps,true) + section('Software & website projects',webWork,true) + buyingExamples + `<section><h2>Explore the development services</h2><p>See the types of applications and systems we can build for your own business.</p><div class="actions">${a('/application-development-lucknow/','Mobile app development','class="button secondary"')}${a('/software-development-lucknow/','Software development','class="button secondary"')}${a('/website-development-lucknow/','Website development','class="button secondary"')}</div></section>` + contact
+  const remoteWork = `<section><h2>Can we work together if my business is outside Lucknow?</h2><p>Yes. Our team in Transport Nagar, Lucknow works remotely with businesses across India. Send us your current website, the customers you serve and one task they should be able to complete. We can review the scope and design with you online.</p><p>For example, a travel agency might need visitors to shortlist trips and request a quote. An online shop might need a cart and payment gateway. These involve different work, so ask for the build cost and recurring fees separately.</p><p>To verify a proposal from Creative Code Hub, check the domain <strong>creativecodehub.co.in</strong> and use ${a('/contact/','our official contact details')} to confirm the project with our team.</p></section>`
+  const aboutBody = `<section><h2>Our business</h2><div class="grid two">${card('Founder & owner','Harshit Gupta founded Creative Code Hub on 1 April 2025. We build websites, applications and business software, and help businesses improve search visibility.')}${card('Based in Lucknow, serving India',address+'. We work with businesses across India and can coordinate project requirements, design reviews and development remotely.',external(maps,'View business on Google Maps'))}</div></section>` + remoteWork + section('How we work',processSteps.map(s=>card(s.title,s.text)).join('')) + section('What matters to us',values.map(s=>card(s.title,s.text)).join(''),true) + `<section><h2>Explore our work and services</h2><p>${a('/projects/','See live projects and their current status')} or ${a('/services/','browse all digital services')} to find the right starting point.</p></section>` + contact
   const numbers = brand.phoneNumbers.map(n=>`<li>${escape(n.label)}: ${a('tel:'+n.value,n.display)}</li>`).join('')
   const contactBody = `<section><h2>Get in touch</h2><div class="grid two"><article class="card"><h3>Call or WhatsApp</h3><ul class="list">${numbers}</ul>${a(wa,'Open WhatsApp','class="button"')}</article><article class="card"><h3>Email & business location</h3><p>${a('mailto:'+brand.email,brand.email)}</p><p>${escape(address)}</p>${external(maps,'Open Google Maps')}<p>Remote project coordination is available across India.</p></article></div></section><section><h2>What to share for a project quote</h2><ul class="list"><li>Your business name and the service you need.</li><li>What customers or staff should be able to do on the website, app or software.</li><li>Your current website or example links, if available.</li><li>Preferred timeline and any budget or feature requirements.</li></ul><div class="actions">${a('/#contact','Use our enquiry form','class="button"')}${a('/services/','Browse services','class="button secondary"')}</div></section><section><h2>Connect with Creative Code Hub</h2><p>${external(brand.socialLinks.instagram,'Instagram')} · ${external(brand.socialLinks.facebook,'Facebook')} · ${a('/privacy-policy/','Privacy policy')}</p></section>`
   const pages = [
@@ -103,6 +147,7 @@ export function publishSiteHubs(dist, {brand, services, projects, values, proces
     mkdirSync(folder,{recursive:true})
     writeFileSync(file,page(p,brand))
   }
+  publishGuide(dist, brand, pages, directory, businessWebsitePrice)
   // Retain every existing service URL and its content; add only a small shared navigation.
   for (const path of new Set(services.map(s=>s.href))) {
     const file = resolve(dist,path.slice(1),'index.html')
