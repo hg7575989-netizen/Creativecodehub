@@ -24,11 +24,11 @@ export const businessWebsiteIncludes = 'a mobile-first, SEO-ready site with What
 
 export const navLinks = [
   { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Work', href: '#work' },
+  { label: 'Services', href: '/services/' },
+  { label: 'Projects', href: '/projects/' },
   { label: 'Products', href: '#pricing' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
 ]
 
 export const services = [
