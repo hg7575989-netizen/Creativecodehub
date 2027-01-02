@@ -26,7 +26,7 @@ const moreVideos = items => {
 // Edit the public copy of this upload only. A later Studio edit takes priority.
 function publicationCopy(v) {
   if (v.id !== 'custom-mobile-app-development-company-in-indi-9837a6e3-999' ||
-      v.updatedAt !== '2027-01-01T22:40:10.646Z') return v;
+      (v.contentUpdatedAt ?? v.updatedAt) !== '2027-01-01T22:40:10.646Z') return v;
   return {
     ...v,
     title: 'Mobile App Development for Orders and Bookings',
@@ -36,7 +36,7 @@ function publicationCopy(v) {
       "How much does a business app cost? Creative Code Hub in Lucknow quotes each project based on the features, user roles and integrations you need. For a quote, tell us whether you need Android, iOS or both. Describe one customer task and list any payment or booking tools you already use. Ask for development and recurring costs separately.",
       "The ₹5,000 starting price applies to business and e-commerce websites. Mobile apps are quoted separately.",
     ].join('\n\n'),
-    lastmod: '2027-01-02',
+    lastmod: v.updatedAt.slice(0,10) > '2027-01-02' ? v.updatedAt.slice(0,10) : '2027-01-02',
   };
 }
 const card=v=>`<article class="cch-video-card" data-orientation="${v.height>=v.width?'portrait':'landscape'}"><div class="cch-video-frame"><a class="cch-video-play" href="${videoPath(v)}" data-video="${html(v.videoUrl)}" data-poster="${html(v.posterUrl)}" data-width="${v.width}" data-height="${v.height}" data-duration="${duration(v.duration)}" aria-label="Play ${html(v.title)}"><img src="${html(thumb(v))}" data-original="${html(v.posterUrl)}" alt="${html(v.title)} — video preview" loading="lazy" decoding="async" fetchpriority="low" width="360" height="${Math.max(1,Math.round(360*v.height/v.width))}"><span class="cch-video-icon" aria-hidden="true">▶</span><span class="cch-video-time">${duration(v.duration)}</span></a></div><div class="cch-video-body"><h3><a href="${videoPath(v)}">${html(v.title)}</a></h3><p>${html(previewText(v))}</p><a class="cch-video-watch-link" href="${videoPath(v)}">Full video &amp; details →</a></div></article>`;
@@ -49,12 +49,19 @@ const previewText=v=>{
   const short=text.slice(0,159).replace(/\s+\S*$/,'').trimEnd();
   return /[.!?।]$/.test(short) ? short : short+'…';
 };
-const watch=v=>`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(v.title)} | Creative Code Hub Video</title><meta name="description" content="${html(previewText(v))}"><link rel="canonical" href="${SITE+videoPath(v)}"><meta property="og:type" content="video.other"><meta property="og:title" content="${html(v.title)}"><meta property="og:description" content="${html(previewText(v))}"><meta property="og:url" content="${SITE+videoPath(v)}"><meta property="og:image" content="${html(v.posterUrl)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${html(v.posterUrl)}"><link rel="icon" href="/creative-code-hub-circular-128.webp" type="image/webp"><link rel="stylesheet" href="/cch-video.css"><script type="application/ld+json">${safeJson(schema(v))}</script></head><body class="cch-watch"><header><a href="/" class="cch-watch-brand">Creative Code Hub</a><a href="/${v.service}/">Explore ${html(SERVICES[v.service])}</a></header><main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/${v.service}/">${html(SERVICES[v.service])}</a> / Video</nav><h1>${html(v.title)}</h1><div class="cch-watch-player"><video controls playsinline preload="none" style="width:min(100%,${v.width}px,${(70*v.width/v.height).toFixed(4)}vh);height:auto;aspect-ratio:${v.width}/${v.height};object-fit:contain" poster="${html(v.posterUrl)}" width="${v.width}" height="${v.height}" src="${html(v.videoUrl)}">Your browser does not support video. <a href="${html(v.videoUrl)}">Open video</a>.</video></div><div class="cch-watch-info"><p class="cch-watch-date">Published <time datetime="${v.uploadDate}">${v.uploadDate.slice(0,10)}</time> · ${duration(v.duration)}</p>${v.service==='ecommerce-website-development-lucknow'?'<a class="cch-watch-cta" href="/ecommerce-website-development-lucknow/#contact">Get an e-commerce website quote →</a>':''}<h2>About this video</h2><p class="cch-watch-description">${html(v.description)}</p><a class="cch-watch-cta" href="/${v.service}/">Learn more about ${html(SERVICES[v.service])} →</a></div></main><footer><a href="/#contact">Contact Creative Code Hub</a> · <a href="/">Home</a></footer></body></html>`;
+// Backward compatible with the prior single-page catalog and one canonical watch URL per video.
+const placements=v=>Array.isArray(v.services)&&v.services.length?v.services:[v.service];
+const relatedServices=v=>{
+  const others=placements(v).filter(id=>id!==v.service);
+  if(!others.length)return '';
+  return '<h2>Related services</h2><ul>'+others.map(id=>'<li><a href="/'+html(id)+'/">'+html(SERVICES[id])+'</a></li>').join('')+'</ul>';
+};
+const watch=v=>`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(v.title)} | Creative Code Hub Video</title><meta name="description" content="${html(previewText(v))}"><link rel="canonical" href="${SITE+videoPath(v)}"><meta property="og:type" content="video.other"><meta property="og:title" content="${html(v.title)}"><meta property="og:description" content="${html(previewText(v))}"><meta property="og:url" content="${SITE+videoPath(v)}"><meta property="og:image" content="${html(v.posterUrl)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${html(v.posterUrl)}"><link rel="icon" href="/creative-code-hub-circular-128.webp" type="image/webp"><link rel="stylesheet" href="/cch-video.css"><script type="application/ld+json">${safeJson(schema(v))}</script></head><body class="cch-watch"><header><a href="/" class="cch-watch-brand">Creative Code Hub</a><a href="/${v.service}/">Explore ${html(SERVICES[v.service])}</a></header><main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/${v.service}/">${html(SERVICES[v.service])}</a> / Video</nav><h1>${html(v.title)}</h1><div class="cch-watch-player"><video controls playsinline preload="none" style="width:min(100%,${v.width}px,${(70*v.width/v.height).toFixed(4)}vh);height:auto;aspect-ratio:${v.width}/${v.height};object-fit:contain" poster="${html(v.posterUrl)}" width="${v.width}" height="${v.height}" src="${html(v.videoUrl)}">Your browser does not support video. <a href="${html(v.videoUrl)}">Open video</a>.</video></div><div class="cch-watch-info"><p class="cch-watch-date">Published <time datetime="${v.uploadDate}">${v.uploadDate.slice(0,10)}</time> · ${duration(v.duration)}</p>${v.service==='ecommerce-website-development-lucknow'?'<a class="cch-watch-cta" href="/ecommerce-website-development-lucknow/#contact">Get an e-commerce website quote →</a>':''}<h2>About this video</h2><p class="cch-watch-description">${html(v.description)}</p><a class="cch-watch-cta" href="/${v.service}/">Learn more about ${html(SERVICES[v.service])} →</a>${relatedServices(v)}</div></main><footer><a href="/#contact">Contact Creative Code Hub</a> · <a href="/">Home</a></footer></body></html>`;
 export async function injectVideos(raw,dist='dist'){
   const catalog=validateCatalog(raw);
   catalog.items = catalog.items.map(publicationCopy);
   for(const service of Object.keys(SERVICES)){
-    const items=catalog.items.filter(v=>v.service===service);
+    const items=catalog.items.filter(v=>placements(v).includes(service));
     if(!items.length)continue;
     const path=resolve(dist,service,'index.html');let doc=await readFile(path,'utf8');
     if(!doc.includes('</main>')||!doc.includes('</head>'))throw new Error('No service page insertion point: '+service);
@@ -81,7 +88,7 @@ export async function injectVideos(raw,dist='dist'){
     existing=existing.replace('</urlset>',()=>items+'\n</urlset>');
   }
   await writeFile(sitemap,existing);
-  console.log('Added '+catalog.items.length+' published video watch pages and service-page placements.');
+  console.log('Added '+catalog.items.length+' published video watch pages and '+catalog.items.reduce((n,v)=>n+placements(v).length,0)+' service-page placements.');
 }
 async function main(){
   const endpoint=process.env.CCH_VIDEO_MANIFEST_URL;
