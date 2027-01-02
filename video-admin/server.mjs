@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {SERVICES,SITE,LIMITS,metadata,validateCatalog,videoPath} from './catalog.mjs';
+import {SERVICES,SITE,LIMITS,metadata,validateCatalog,videoPath,touchServicePages} from './catalog.mjs';
 import {transcode,run} from './transcode.mjs';
 import {cloudStorage,triggerDeploy} from './storage.mjs';
 const env=process.env;
@@ -84,13 +84,13 @@ async function processUpload(dir,meta,length) {
     id=slug(meta.title)+'-'+randomUUID().slice(0,12);
     // Persist a cleanup record BEFORE storage writes. If the instance restarts, the owner can retry cleanup.
     setJob('preparing-storage');
-    await save({...current,pendingDeletes:[...current.pendingDeletes,{id,title:meta.title,service:meta.service}]});
+    await save({...current,pendingDeletes:[...current.pendingDeletes,{id,title:meta.title,service:meta.service,services:meta.services}]});
     setJob('uploading',{uploadedParts:0});
     const media=await store.uploadMedia(id,output,poster,parts=>{job={...job,uploadedParts:parts}});
     const now=new Date().toISOString();
-    const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now};
+    const item={...meta,...props,...media,id,uploadDate:now,updatedAt:now,contentUpdatedAt:now};
     setJob('saving');
-    const next=await save({...current,items:[item,...current.items],pageDates:{...current.pageDates,[meta.service]:date()}});
+    const next=await save({...current,items:[item,...current.items],pageDates:touchServicePages(current.pageDates,meta.services,date())});
     setJob('deploying');
     const result=await deployResponse(next);
     setJob('done',{result:{...result,videoPath:videoPath(item),originalBytes:length,optimizedBytes:props.bytes}});
@@ -193,11 +193,17 @@ const server=http.createServer(async(req,res)=>{
     }
     if(path==='/api/admin/update'&&req.method==='POST'){
       busy=true;try{
-        const input=await bodyJson(req),meta=metadata(input);
-        const current=await catalog(true),existing=current.items.find(x=>x.id===input.id);
+        const input=await bodyJson(req);
+        // Preserve the previous primary page whenever it remains selected.
+        const current=await catalog(true),existing=current.items.find(x=>x.id===input?.id);
         if(!existing)return json(res,404,{error:'Video not found.'});
-        const item={...existing,...meta,updatedAt:new Date().toISOString()};
-        return json(res,200,await safeResponse({...current,items:current.items.map(x=>x.id===item.id?item:x),pageDates:{...current.pageDates,[existing.service]:date(),[meta.service]:date()}}));
+        let meta;
+        try{meta=metadata(Array.isArray(input.services)?{...input,service:existing.service}:input)}
+        catch(e){return json(res,400,{error:e.message})}
+        const now=new Date().toISOString();
+        const textChanged=meta.title!==existing.title||meta.description!==existing.description;
+        const item={...existing,...meta,updatedAt:now,contentUpdatedAt:textChanged?now:(existing.contentUpdatedAt??existing.updatedAt)};
+        return json(res,200,await safeResponse({...current,items:current.items.map(x=>x.id===item.id?item:x),pageDates:touchServicePages(current.pageDates,[...existing.services,...meta.services],date())}));
       }finally{busy=false}
     }
     if(path==='/api/admin/delete'&&req.method==='POST'){
@@ -206,9 +212,9 @@ const server=http.createServer(async(req,res)=>{
         const existing=current.items.find(x=>x.id===input.id),pending=current.pendingDeletes.find(x=>x.id===input.id);
         if(!existing&&!pending)return json(res,404,{error:'Video not found.'});
         if(input.confirm!==true)return json(res,400,{error:'Permanent deletion requires confirmation.'});
-        const record=existing?{id:existing.id,title:existing.title,service:existing.service}:pending;
+        const record=existing?{id:existing.id,title:existing.title,service:existing.service,services:existing.services}:pending;
         // Remove from the build catalog first, but retain retry information until both assets are confirmed deleted.
-        let next=existing?await save({...current,items:current.items.filter(x=>x.id!==input.id),pendingDeletes:[...current.pendingDeletes,record],pageDates:{...current.pageDates,[record.service]:date()}}):current;
+        let next=existing?await save({...current,items:current.items.filter(x=>x.id!==input.id),pendingDeletes:[...current.pendingDeletes,record],pageDates:touchServicePages(current.pageDates,record.services,date())}):current;
         let deleted=false;
         try{
           await store.deleteMedia(record.id);

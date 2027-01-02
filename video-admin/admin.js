@@ -13,7 +13,29 @@ async function api(path,options={}){
 }
 function json(path,value){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)})}
 function showLogin(){$('dashboard').hidden=true;$('logout').hidden=true;$('login-panel').hidden=false;csrf='';}
-function setup(s){services=s.services;const select=$('service');select.replaceChildren(new Option('Choose a service',''));for(const [id,label] of Object.entries(services))select.append(new Option(label,id));$('setup-message').hidden=s.configured;$('login-form').querySelector('button').disabled=!s.configured;}
+function chosenPages(){return [...$('service-options').querySelectorAll('input[type="checkbox"]:checked')].map(el=>el.value);}
+function pagesFor(v){return Array.isArray(v.services)&&v.services.length?v.services:[v.service];}
+function updatePageCount(){
+  const count=chosenPages().length;
+  $('selected-pages').textContent=count+' '+(count===1?'page':'pages')+' selected';
+  const first=$('service-options').querySelector('input[type="checkbox"]');
+  if(first)first.setCustomValidity(count?'':'Select at least one service page.');
+}
+function setPages(ids){
+  const selected=new Set(ids);
+  for(const input of $('service-options').querySelectorAll('input[type="checkbox"]'))input.checked=selected.has(input.value);
+  updatePageCount();
+}
+function setup(s){
+  services=s.services;
+  const options=$('service-options');options.replaceChildren();
+  for(const [id,name] of Object.entries(services)){
+    const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+    label.className='service-option';input.type='checkbox';input.name='services';input.value=id;text.textContent=name;
+    input.addEventListener('change',updatePageCount);label.append(input,text);options.append(label);
+  }
+  updatePageCount();$('setup-message').hidden=s.configured;$('login-form').querySelector('button').disabled=!s.configured;
+}
 async function refresh(){catalog=await api('/api/admin/catalog');render()}
 async function showDashboard(){ $('login-panel').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;await refresh();const state=await api('/api/admin/job');if(state.busy&&state.job)await monitor(state.job.id);}
 function button(label,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.disabled=inProgress;b.addEventListener('click',fn);return b}
@@ -86,7 +108,12 @@ function render(){
     const row=document.createElement('article');row.className='entry'+(isPending?' pending':'');
     if(!isPending){const pic=document.createElement('img');pic.src=v.posterUrl;pic.alt='';pic.loading='lazy';pic.width=110;pic.height=82;row.append(pic)}
     const details=document.createElement('div'),heading=document.createElement('h3'),info=document.createElement('small'),actions=document.createElement('div'),state=document.createElement('small');
-    heading.textContent=v.title;info.textContent=services[v.service]+(isPending?'':' · '+v.duration+'s · '+(v.bytes/1048576).toFixed(1)+' MB · '+new Date(v.uploadDate).toLocaleDateString('en-IN'));actions.className='entry-actions';
+    const placements=pagesFor(v),tags=document.createElement('div');
+    tags.className='entry-page-tags';tags.setAttribute('aria-label','Selected service pages');
+    for(const id of placements){
+      const tag=document.createElement('span');tag.className='page-tag';tag.textContent=services[id]||id;tags.append(tag);
+    }
+    heading.textContent=v.title;info.textContent=placements.length+' '+(placements.length===1?'page':'pages')+(isPending?'':' · '+v.duration+'s · '+(v.bytes/1048576).toFixed(1)+' MB · '+new Date(v.uploadDate).toLocaleDateString('en-IN'));actions.className='entry-actions';
     state.className='entry-status';state.textContent=isPending?'Cloud cleanup pending — excluded from new website builds':'Saved to publishing catalog';
     if(!isPending){
       const link=document.createElement('a');link.href='https://creativecodehub.co.in/videos/'+v.id+'/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='View after deploy ↗';
@@ -94,7 +121,7 @@ function render(){
     }
     actions.append(button(isPending?'Retry permanent cleanup':'Delete permanently',async()=>{
       if(inProgress)return;
-      if(!confirm('Permanently delete "'+v.title+'"? This removes the Cloudinary video and thumbnail, and removes its website placement and watch page after the website redeploy. This cannot be undone.'))return;
+      if(!confirm('Permanently delete "'+v.title+'"? This removes the Cloudinary video and thumbnail, and removes it from all selected website pages and its watch page after the website redeploy. This cannot be undone.'))return;
       lock(true);setProgress('Deleting cloud media and updating the website…');
       try{
         const data=await json('/api/admin/delete',{id:v.id,confirm:true});catalog=data.catalog;
@@ -104,7 +131,7 @@ function render(){
       }catch(e){status(e.message,true);try{await refresh()}catch{}}
       finally{lock(false)}
     },'danger'));
-    details.append(heading,info,state,actions);row.append(details);list.append(row)
+    details.append(heading,info,tags,state,actions);row.append(details);list.append(row)
   }
 }
 function clearSelection({clearInput=true}={}){
@@ -114,9 +141,9 @@ function clearSelection({clearInput=true}={}){
   $('file-info').textContent='';$('file-actions').hidden=true;
 }
 function reset(){
-  editId=null;$('publish-form').reset();$('form-title').textContent='New video';$('media-fields').hidden=false;$('file').required=true;$('cancel-edit').hidden=true;$('publish-button').textContent='Optimize & publish';clearSelection();
+  editId=null;$('publish-form').reset();setPages([]);$('form-title').textContent='New video';$('media-fields').hidden=false;$('file').required=true;$('cancel-edit').hidden=true;$('publish-button').textContent='Optimize & publish';clearSelection();
 }
-function edit(v){if(inProgress)return;clearSelection();editId=v.id;$('form-title').textContent='Edit video details';$('media-fields').hidden=true;$('file').required=false;$('title').value=v.title;$('description').value=v.description;$('service').value=v.service;$('confirmed').checked=false;$('cancel-edit').hidden=false;$('publish-button').textContent='Save changes & deploy';$('title').focus()}
+function edit(v){if(inProgress)return;clearSelection();editId=v.id;$('form-title').textContent='Edit video details';$('media-fields').hidden=true;$('file').required=false;$('title').value=v.title;$('description').value=v.description;setPages(pagesFor(v));$('confirmed').checked=false;$('cancel-edit').hidden=false;$('publish-button').textContent='Save changes & deploy';$('title').focus()}
 function handle(data){catalog=data.catalog;render();reset();const size=data.optimizedBytes?' Optimized: '+(data.optimizedBytes/1048576).toFixed(1)+' MB.':'';status(data.deploymentStarted?'Saved. Website deployment started; check the live page after it finishes.'+size:(data.warning||'Saved. Use Retry website deploy.')+size,!data.deploymentStarted)}
 const stages={queued:'Video received. Starting processing…',checking:'Checking available storage…','preparing-storage':'Preparing Cloudinary storage…',saving:'Saving the publishing catalog…',deploying:'Starting website deployment…'};
 function renderJob(j){
@@ -169,9 +196,15 @@ $('preview').addEventListener('loadedmetadata',()=>{
 $('change-video').addEventListener('click',()=>{$('file').click()})
 $('remove-video').addEventListener('click',()=>{clearSelection();clearStatus();$('file').focus()})
 $('cancel-edit').addEventListener('click',reset)
+$('select-all-pages').addEventListener('click',()=>setPages(Object.keys(services)));
+$('clear-pages').addEventListener('click',()=>setPages([]));
 $('publish-form').addEventListener('submit',async e=>{
   e.preventDefault();if(inProgress)return;
-  const meta={title:$('title').value,description:$('description').value,service:$('service').value},file=$('file').files[0];
+  const pages=chosenPages();
+  if(!pages.length){updatePageCount();$('service-options').querySelector('input')?.reportValidity();return;}
+  const oldPrimary=editId?catalog.items.find(v=>v.id===editId)?.service:null;
+  const primary=pages.includes(oldPrimary)?oldPrimary:pages[0];
+  const meta={title:$('title').value,description:$('description').value,service:primary,services:[primary,...pages.filter(id=>id!==primary)]},file=$('file').files[0];
   lock(true);clearStatus();setProgress(editId?'Saving changes…':'Preparing upload…');
   try{
     if(editId){handle(await json('/api/admin/update',{...meta,id:editId}));return}
