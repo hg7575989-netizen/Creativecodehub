@@ -4,18 +4,23 @@ import { createElement, StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import App from '../src/App.jsx'
 
+
 const distIndexPath = resolve(process.cwd(), 'dist', 'index.html')
 const indexHtml = readFileSync(distIndexPath, 'utf8')
 const appHtml = renderToString(createElement(StrictMode, null, createElement(App)))
+
 
 if (!indexHtml.includes('<div id="root"></div>')) {
   throw new Error('Expected an empty #root container in dist/index.html before prerendering.')
 }
 
+
 const renderedHtml = indexHtml.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
+
 
 writeFileSync(distIndexPath, renderedHtml, 'utf8')
 console.log('Prerendered homepage into dist/index.html')
+
 
 // Use only local service artwork actually present in the rendered homepage.
 // Run before video publishing so both sets of entries survive the same build.
@@ -37,3 +42,8 @@ if (existsSync(sitemapPath)) {
     if (updated !== xml) writeFileSync(sitemapPath, updated, 'utf8')
   }
 }
+
+// Publish dedicated, server-rendered navigation destinations before video publishing.
+import { publishSiteHubs } from './publish-site-hubs.mjs'
+import { brand, services, projects, values, processSteps, businessWebsitePrice } from '../src/siteConfig.js'
+publishSiteHubs(resolve(process.cwd(), 'dist'), { brand, services, projects, values, processSteps, businessWebsitePrice })
